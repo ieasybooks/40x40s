@@ -1,13 +1,8 @@
 import { catalog, type Library } from "./catalog";
 
 export type Snapshot = { library: Library; etag?: string };
-export function canUpgrade(current: Library, next: Library) {
-  if (next.revision <= current.revision) return false;
-  return current.books.every((old) => {
-    const replacement = next.books.find((b) => b.id === old.id);
-    const ids = new Set(replacement?.hadiths.map((h) => h.id));
-    return old.hadiths.every((h) => ids.has(h.id));
-  });
+export function published(library: Library) {
+  return { ...library, entryCount: library.books.reduce((n, b) => n + b.hadiths.length, 0) };
 }
 export function restore(bundle: Library, raw: string | null): Snapshot {
   if (raw) {
@@ -16,7 +11,7 @@ export function restore(bundle: Library, raw: string | null): Snapshot {
       const library = catalog.parse(cached.library);
       const etag = typeof cached.etag === "string" ? cached.etag : undefined;
       if (library.revision === bundle.revision) return { library: bundle, etag };
-      if (canUpgrade(bundle, library)) return { library, etag };
+      if (library.revision > bundle.revision) return { library, etag };
     } catch {
       // An incomplete disk write must never prevent an offline start.
     }
@@ -33,11 +28,12 @@ export async function refresh(
   try {
     const response = await request(url, { signal: controller.signal, headers: current.etag ? { "If-None-Match": current.etag } : {} });
     if (!response.ok) return current;
-    const parsed = catalog.safeParse(await response.json());
-    if (!parsed.success) return current;
+    const body = await response.json();
+    const parsed = catalog.safeParse(body);
+    if (!parsed.success || body.entryCount !== published(parsed.data).entryCount) return current;
     const etag = response.headers.get("etag") ?? undefined;
     if (parsed.data.revision === current.library.revision) return etag === current.etag ? current : { ...current, etag };
-    return canUpgrade(current.library, parsed.data) ? { library: parsed.data, etag } : current;
+    return parsed.data.revision > current.library.revision ? { library: parsed.data, etag } : current;
   } catch {
     // The session always has a complete copy, even without a connection.
     return current;

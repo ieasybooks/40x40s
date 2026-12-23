@@ -2,16 +2,19 @@ import { z } from "zod";
 import type { Book, Passage } from "./catalog";
 
 const key = z.int().positive();
-const state = z.object({
-  bookmarks: z.array(key),
-  places: z.record(z.string(), key),
-  lastBook: key.nullable(),
-  theme: z.enum(["system", "light", "dark"]),
-  size: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]),
-  collapseChains: z.boolean(),
+const state = z.looseObject({
+  bookmarks: z
+    .array(key.catch(0))
+    .catch([])
+    .transform((ids) => [...new Set(ids.filter(Boolean))]),
+  places: z.record(z.string(), key.catch(0)).catch({}),
+  lastBook: key.nullable().catch(null),
+  theme: z.enum(["system", "light", "dark"]).catch("system"),
+  size: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]).catch(1),
+  collapseChains: z.boolean().catch(false),
 });
 export type Reader = z.infer<typeof state>;
-export const initialReader: Reader = { bookmarks: [], places: {}, lastBook: null, theme: "system", size: 1, collapseChains: false };
+export const initialReader: Reader = state.parse({});
 export function readState(raw: string | null): Reader {
   if (!raw) return initialReader;
   try {

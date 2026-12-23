@@ -1,0 +1,67 @@
+import { brand } from "@forties/design";
+import { BookOpen, Bookmark, Menu, Search } from "lucide-react-native";
+import { useState } from "react";
+import { Image, View } from "react-native";
+import { usePalette, useSession } from "../../lib/session";
+import { IconButton, row, Sheet, spread, T, Tap } from "../../ui/common";
+import { Settings } from "../Settings";
+import { Books } from "./Books";
+import { Find } from "./Find";
+
+const tabs = [
+  { key: "books", title: "المكتبة", icon: BookOpen },
+  { key: "search", title: "البحث", icon: Search },
+  { key: "saved", title: "المحفوظات", icon: Bookmark },
+] as const;
+export function Library() {
+  const c = usePalette();
+  const { storageError } = useSession();
+  const [tab, select] = useState<(typeof tabs)[number]>(tabs[0]);
+  const [menu, setMenu] = useState(false);
+  return (
+    <View style={{ flex: 1, backgroundColor: c.paper }}>
+      <View style={{ ...spread, minHeight: 64, paddingStart: 20, paddingEnd: 8, paddingVertical: 8 }}>
+        <View style={{ ...row, gap: 8, flex: 1 }}>
+          {tab.key === "books" && (
+            <Image source={require("@forties/design/mark.png")} style={{ width: 32, height: 20 }} resizeMode="contain" />
+          )}
+          <T accessibilityRole="header" kind="heading" tone="ink" style={{ flexShrink: 1 }}>
+            {tab.key === "books" ? brand : tab.title}
+          </T>
+        </View>
+        <IconButton icon={Menu} label="القائمة" onPress={() => setMenu(true)} />
+      </View>
+      {storageError && (
+        <T kind="small" accessibilityRole="alert" style={{ paddingHorizontal: 20, paddingBottom: 8 }}>
+          التخزين غير متاح. تغييراتك لهذه الجلسة فقط.
+        </T>
+      )}
+      {tab.key === "books" ? <Books /> : <Find saved={tab.key === "saved"} key={tab.key} />}
+      <View style={{ ...row, borderTopWidth: 1, borderColor: c.line, minHeight: 64, paddingHorizontal: 8 }}>
+        {tabs.map(({ key, title, icon: Icon }, i) => {
+          const active = key === tab.key;
+          return (
+            <Tap
+              key={key}
+              label={title}
+              selected={active}
+              onPress={() => select(tabs[i]!)}
+              style={{ alignItems: "center", justifyContent: "center", flex: 1, gap: 4, minHeight: 64, paddingVertical: 8 }}
+            >
+              {active && <View style={{ position: "absolute", top: 0, height: 2, width: 48, backgroundColor: c.ink }} />}
+              <Icon size={19} strokeWidth={1.6} color={active ? c.ink : c.muted} />
+              <T kind="small" tone={active ? "ink" : "muted"}>
+                {title}
+              </T>
+            </Tap>
+          );
+        })}
+      </View>
+      {menu && (
+        <Sheet title="إعدادات القراءة" close={() => setMenu(false)}>
+          <Settings />
+        </Sheet>
+      )}
+    </View>
+  );
+}

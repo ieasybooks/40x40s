@@ -2,6 +2,7 @@ import { test, expect } from "bun:test";
 import source from "../../content/library.json";
 import {
   catalog,
+  published,
   findPassage,
   headings,
   initialReader,
@@ -57,9 +58,9 @@ test("malformed, incomplete, stale or offline responses never replace the active
   const revision = library.revision + 1;
   for (const data of [
     null,
-    { ...library, revision, books: library.books.slice(1) },
-    { ...library, revision, books: library.books.concat(library.books) },
-    { ...library, revision: 0 },
+    { ...published(library), revision, books: library.books.slice(1) },
+    { ...published(library), revision, books: library.books.concat(library.books) },
+    { ...published(library), revision: 0 },
   ]) {
     expect(await refresh(current, "/", async () => Response.json(data))).toBe(current);
   }
@@ -71,7 +72,7 @@ test("malformed, incomplete, stale or offline responses never replace the active
   expect(restore(library, "bad").library).toBe(library);
 });
 test("updates keep ETags through launches and only install a complete newer library", async () => {
-  const initial = await refresh({ library }, "/", async () => Response.json(library, { headers: { etag: '"one"' } }));
+  const initial = await refresh({ library }, "/", async () => Response.json(published(library), { headers: { etag: '"one"' } }));
   const cached = restore(library, JSON.stringify(initial));
   expect(cached.library).toBe(library);
   let tag: string | null = null;
@@ -82,7 +83,20 @@ test("updates keep ETags through launches and only install a complete newer libr
   expect(String(tag)).toEqual('"one"');
   expect(hit).toBe(cached);
   const newer = { ...library, revision: library.revision + 1 };
-  const updated = await refresh(cached, "/", async () => Response.json(newer));
+  const updated = await refresh(cached, "/", async () => Response.json(published(newer)));
   expect(restore(library, JSON.stringify(updated)).library.revision).toBe(newer.revision);
   expect(restore(newer, JSON.stringify(initial)).library).toBe(newer);
+});
+test("a damaged setting cannot erase good bookmarks or positions", () => {
+  const user = readState(JSON.stringify({ theme: "invalid", size: 3, bookmarks: [216, -1, 269], places: { 8: 269 }, other: "kept" }));
+  expect(user.bookmarks).toEqual([216, 269]);
+  expect(user.theme).toBe("system");
+  expect(user.size).toBe(3);
+  expect(user.other).toBe("kept");
+  expect(readingIndex(user, passage.book)).toBe(13);
+});
+test("a printed number is independent of the editorial heading and numeric citations remain searchable", () => {
+  expect(search("الحديث ۱۴")).toHaveLength(library.books.length);
+  expect(search("البقرة 159").some((h) => h.book.id === 7)).toBe(true);
+  expect(search("محمد رسول").every((h) => !h.passage || normalize(Object.values(h.passage.hadith).join(" ")).includes("محمد"))).toBe(true);
 });

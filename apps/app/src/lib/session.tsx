@@ -1,0 +1,88 @@
+import { readCache, writeCache } from "./cache";
+import { day, night } from "@forties/design";
+import { catalog, CONTENT_PATH, SITE, initialReader, readState, refresh, restore, type Reader, type Library } from "@forties/library";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import Constants from "expo-constants";
+import { createContext, useContext, useEffect, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
+import { Platform, useColorScheme, useWindowDimensions } from "react-native";
+import source from "../../../../content/library.json";
+
+const bundled = catalog.parse(source);
+const READER = "reader.v1";
+const origin = Platform.OS === "web" ? "" : __DEV__ && Constants.expoConfig?.hostUri ? `http://${Constants.expoConfig.hostUri}` : SITE;
+const endpoint = process.env.EXPO_PUBLIC_LIBRARY_URL ?? origin + CONTENT_PATH;
+type Session = {
+  library: Library;
+  reader: Reader;
+  setReader: Dispatch<SetStateAction<Reader>>;
+  ready: boolean;
+  wide: boolean;
+  storageError: boolean;
+  checking: boolean;
+};
+const Context = createContext<Session | null>(null);
+const Palette = createContext(day);
+export function useSession() {
+  const value = useContext(Context);
+  if (!value) throw new Error("Missing session");
+  return value;
+}
+export const usePalette = () => useContext(Palette);
+
+async function load() {
+  const [content, user] = await Promise.allSettled([readCache(), AsyncStorage.getItem(READER)]);
+  const snapshot = restore(bundled, content.status === "fulfilled" ? content.value : null);
+  const reader = readState(user.status === "fulfilled" ? user.value : null);
+  const update = refresh(snapshot, endpoint).then(async (next) => {
+    if (next !== snapshot) {
+      try {
+        await writeCache(JSON.stringify(next));
+      } catch {
+        /* Reading can continue with an in-memory copy. */
+      }
+    }
+    return next.library;
+  });
+  return { library: snapshot.library, reader, update, storageError: user.status === "rejected" };
+}
+
+let boot: ReturnType<typeof load> | undefined;
+export function SessionProvider({ children }: { children: ReactNode }) {
+  const [library, setLibrary] = useState(bundled);
+  const [reader, setReader] = useState(initialReader);
+  const [ready, setReady] = useState(false);
+  const [checking, setChecking] = useState(true);
+  const [storageError, setError] = useState(false);
+  const scheme = useColorScheme();
+  const { width } = useWindowDimensions();
+  const dark = reader.theme === "system" ? scheme === "dark" : reader.theme === "dark";
+  useEffect(() => {
+    let active = true;
+    boot ??= load();
+    void boot.then((initial) => {
+      if (!active) return;
+      setReader(initial.reader);
+      setLibrary(initial.library);
+      setError(initial.storageError);
+      setReady(true);
+      void initial.update.then((latest) => {
+        if (active) {
+          setLibrary(latest);
+          setChecking(false);
+        }
+      });
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+  useEffect(() => {
+    if (!ready || storageError) return;
+    void AsyncStorage.setItem(READER, JSON.stringify(reader)).catch(() => setError(true));
+  }, [reader, ready, storageError]);
+  return (
+    <Context.Provider value={{ library, reader, setReader, ready, storageError, wide: ready && width >= 900, checking }}>
+      <Palette.Provider value={dark ? night : day}>{children}</Palette.Provider>
+    </Context.Provider>
+  );
+}

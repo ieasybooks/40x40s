@@ -1,0 +1,52 @@
+import { ReadexPro_400Regular } from "@expo-google-fonts/readex-pro/400Regular";
+import { night } from "@forties/design";
+import { useFonts } from "expo-font";
+import { LocaleProvider, Stack } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { Platform, View } from "react-native";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { Library } from "../features/library/Library";
+import { SessionProvider, usePalette, useSession } from "../lib/session";
+import { direction, row, rtl } from "../ui/common";
+
+export const unstable_settings = Platform.OS === "web" ? {} : { initialRouteName: "index" };
+
+export default function Layout() {
+  const [loaded, error] = useFonts({
+    Readex: ReadexPro_400Regular,
+    Naskh: require("@forties/design/fonts/NotoNaskhArabicUI-600.ttf"),
+    Kitab: require("@forties/design/fonts/Kitab-Regular.ttf"),
+  });
+  if (!loaded && !error) return null;
+  return (
+    <SafeAreaProvider>
+      <SessionProvider>
+        <Screens />
+      </SessionProvider>
+    </SafeAreaProvider>
+  );
+}
+function Screens() {
+  const c = usePalette(),
+    { wide, ready } = useSession();
+  return (
+    <SafeAreaView {...rtl} style={{ ...direction, flex: 1, backgroundColor: c.paper }}>
+      <StatusBar style={c === night ? "light" : "dark"} />
+      <LocaleProvider direction="rtl">
+        <View
+          pointerEvents={ready ? "auto" : "none"}
+          style={{ ...row, flex: 1, alignItems: "stretch", alignSelf: "center", maxWidth: 1140, width: "100%" }}
+        >
+          {wide && (
+            <View style={{ width: 388, borderEndWidth: 1, borderColor: c.line }}>
+              <Library />
+            </View>
+          )}
+          <View style={{ flex: 1, minWidth: 0, maxWidth: wide ? undefined : 640, marginHorizontal: "auto" }}>
+            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.paper }, animation: "none" }} />
+          </View>
+        </View>
+      </LocaleProvider>
+    </SafeAreaView>
+  );
+}

@@ -6,6 +6,7 @@ export function normalize(text: string) {
     .replace(marks, "")
     .replace(/ٱ/g, "ا")
     .replace(/ى/g, "ي")
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x6f0))
     .replace(/[٠-٩]/g, (d) => String(arabicDigits.indexOf(d)))
     .replace(/[^\p{L}\d]+/gu, " ")
     .trim()
