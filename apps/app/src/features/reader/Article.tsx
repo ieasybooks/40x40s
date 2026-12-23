@@ -1,12 +1,13 @@
+import { Actions } from "./Actions";
 import { fonts } from "@forties/design";
-import { digits, headings, toggleBookmark, type Hadith } from "@forties/library";
+import { digits, headings, toggleBookmark, type Passage } from "@forties/library";
 import { Bookmark } from "lucide-react-native";
 import { useState } from "react";
 import { View } from "react-native";
 import { usePalette, useSession } from "../../lib/session";
 import { IconButton, row, spread, T, Tap } from "../../ui/common";
 
-export function Article({ hadith: h, focus, showChapter = true }: { hadith: Hadith; focus?: () => void; showChapter?: boolean }) {
+export function Article({ book, hadith: h, focus, showChapter = true }: Passage & { focus?: () => void; showChapter?: boolean }) {
   const c = usePalette(),
     { reader, setReader } = useSession();
   const [expanded, expand] = useState(false);
@@ -83,6 +84,7 @@ export function Article({ hadith: h, focus, showChapter = true }: { hadith: Hadi
             label={saved ? "إزالة من المحفوظات" : "حفظ الحديث"}
             onPress={() => setReader((r) => toggleBookmark(r, h.id))}
           />
+          <Actions book={book} hadith={h} />
         </View>
       </View>
     </View>

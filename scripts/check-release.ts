@@ -9,9 +9,10 @@ export function assertRelease(previous: Library, next: Library) {
   ) {
     throw new Error("Increase content/library.json revision before publishing changes.");
   }
-  const ids = new Set(next.books.flatMap((b) => b.hadiths.map((h) => h.id)));
   for (const b of previous.books) {
-    if (!next.books.some((n) => n.id === b.id)) throw new Error("Missing book " + b.id);
+    const book = next.books.find((n) => n.id === b.id);
+    if (!book) throw new Error("Missing book " + b.id);
+    const ids = new Set(book.hadiths.map((h) => h.id));
     for (const h of b.hadiths) if (!ids.has(h.id)) throw new Error("Missing linked hadith " + h.id);
   }
 }
@@ -27,5 +28,10 @@ if (import.meta.main) {
     const response = await fetch(SITE + CONTENT_PATH, { cache: "no-store", signal: AbortSignal.timeout(15000) });
     if (!response.ok) throw new Error("Could not verify the published content. HTTP " + response.status);
     assertRelease(catalog.parse(await response.json()), next);
+    const association = await fetch(SITE + "/.well-known/assetlinks.json", { cache: "no-store", signal: AbortSignal.timeout(15000) });
+    if (!association.ok) throw new Error("Could not check Android app links.");
+    const live = await association.json();
+    if (!Array.isArray(live)) throw new Error("Expected an Android association list.");
+    if (live.length && !process.env.ANDROID_CERT_SHA256?.trim()) throw new Error("Set ANDROID_CERT_SHA256 to preserve Android app links.");
   }
 }

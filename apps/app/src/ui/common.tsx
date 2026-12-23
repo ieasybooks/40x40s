@@ -110,7 +110,7 @@ export function Sheet({ title, close, children }: { title: string; close: () => 
   const c = usePalette(),
     insets = useSafeAreaInsets();
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={close} statusBarTranslucent>
+    <Modal visible transparent animationType="none" onRequestClose={close} statusBarTranslucent>
       <KeyboardAvoidingView
         {...rtl}
         style={{ ...direction, flex: 1, justifyContent: "flex-end", alignItems: "center" }}

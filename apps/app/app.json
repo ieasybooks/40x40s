@@ -7,6 +7,7 @@
     "icon": "./assets/app/icon.png",
     "ios": {
       "supportsTablet": true,
+      "appleTeamId": "KJ597HLVMB",
       "bundleIdentifier": "com.ieasybooks.forties",
       "infoPlist": { "ITSAppUsesNonExemptEncryption": false, "CFBundleLocalizations": ["ar"] },
       "associatedDomains": ["applinks:40x40s.com"]

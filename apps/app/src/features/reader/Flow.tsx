@@ -59,7 +59,12 @@ export function Flow({ book, index, select, register }: FlowProps) {
             borderBottomWidth: 1,
           }}
         >
-          <Article hadith={h} showChapter={h.section !== book.hadiths[i - 1]?.section} focus={() => router.push(hadithPath(h.id))} />
+          <Article
+            book={book}
+            hadith={h}
+            showChapter={h.section !== book.hadiths[i - 1]?.section}
+            focus={() => router.push(hadithPath(h.id))}
+          />
         </View>
       ))}
     </ScrollView>

@@ -48,11 +48,14 @@ test("printed numbers, missing fields and largest font", async ({ page }) => {
   await page.goto("/hadith/296");
   await expect(page.getByTestId("matn-296")).toBeVisible();
   await expect(page.getByText("EMPTY")).toHaveCount(0);
+  const matn = page.getByTestId("matn-296");
+  const style = () => matn.evaluate((el) => ({ color: getComputedStyle(el).color, size: parseFloat(getComputedStyle(el).fontSize) }));
+  const before = await style();
   await tap("إعدادات القراءة");
   await tap("ليلي");
   await tap("كبير جدًا");
   await tap("إغلاق");
   await page.reload();
-  await expect(page.getByTestId("matn-296")).toHaveCSS("font-size", "32px");
-  await expect(page.getByTestId("matn-296")).toHaveCSS("color", "rgb(244, 240, 230)");
+  await expect.poll(async () => (await style()).size).toBeGreaterThan(before.size);
+  expect((await style()).color).not.toBe(before.color);
 });

@@ -10,18 +10,23 @@
   "scripts": {
     "dev": "bun run content:build && bun run --cwd apps/app dev",
     "content:build": "bun scripts/build-content.ts",
-    "web:build": "bun run content:build && bun run --cwd apps/app export:web",
+    "web:build": "bun run content:build && bun run --cwd apps/app export:web && bun scripts/web-release.ts",
     "typecheck": "tsc -p tsconfig.json && tsc -p apps/app/tsconfig.json",
     "check": "bun run content:build && bun run typecheck && bun run test",
     "test": "bun test packages/ scripts/",
     "test:e2e": "playwright test",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "web:deploy:check": "wrangler deploy --config apps/app/wrangler.jsonc --dry-run",
+    "web:deploy": "bun run check && bun run web:build && bun run test:e2e && bun scripts/check-release.ts && wrangler deploy --config apps/app/wrangler.jsonc",
+    "native:export": "bun run --cwd apps/app export:native"
   },
   "devDependencies": {
     "@forties/library": "workspace:*",
     "@playwright/test": "1.65.1",
     "@types/bun": "1.4.4",
     "typescript": "7.0.2",
-    "prettier": "3.10.1"
+    "prettier": "3.10.1",
+    "@forties/design": "workspace:*",
+    "wrangler": "4.158.0"
   }
 }

@@ -99,7 +99,7 @@ function Reader({ initialBook, start, single, home }: { initialBook: Book; start
       </View>
       {single ? (
         <ScrollView contentContainerStyle={{ paddingHorizontal: 24 }}>
-          <Article hadith={current} />
+          <Article book={book} hadith={current} />
           <Option
             label="القراءة من هنا"
             onPress={() => {

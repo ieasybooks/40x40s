@@ -8,7 +8,8 @@
     "start": "expo start",
     "android": "expo run:android",
     "ios": "expo run:ios",
-    "export:web": "expo export --platform web --max-workers 3"
+    "export:web": "expo export --platform web --max-workers 3",
+    "export:native": "expo export --platform ios --platform android --max-workers 3 --output-dir .expo/native"
   },
   "dependencies": {
     "@expo/metro-runtime": "~58.0.17",

@@ -2,7 +2,7 @@ import { digits, headings, searchIndex, normalize, type Book } from "@forties/li
 import { fonts } from "@forties/design";
 import { useState, useMemo } from "react";
 import { TextInput, View } from "react-native";
-import { SourceLink } from "./SourceLink";
+import { External } from "../../ui/External";
 import { usePalette } from "../../lib/session";
 import { Option, row, T, Tap } from "../../ui/common";
 
@@ -21,7 +21,7 @@ export function Contents({ book, index, jump }: { book: Book; index: number; jum
       <T kind="small" tone="muted">
         {book.topics.join("، ")} · {digits(book.hadiths.length)} حديثًا
       </T>
-      <SourceLink book={book} />
+      <External label="مصدر الكتاب" url={book.link} />
       <TextInput
         accessibilityLabel="البحث في الكتاب"
         placeholder="رقم الحديث أو كلمة من الكتاب"

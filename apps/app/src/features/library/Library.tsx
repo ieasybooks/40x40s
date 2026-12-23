@@ -1,9 +1,10 @@
+import { InfoLinks } from "../Info";
 import { brand } from "@forties/design";
-import { BookOpen, Bookmark, Menu, Search } from "lucide-react-native";
+import { BookOpen, Bookmark, Menu, Search, Settings2 } from "lucide-react-native";
 import { useState } from "react";
 import { Image, View } from "react-native";
 import { usePalette, useSession } from "../../lib/session";
-import { IconButton, row, Sheet, spread, T, Tap } from "../../ui/common";
+import { IconButton, Option, row, Sheet, spread, T, Tap } from "../../ui/common";
 import { Settings } from "../Settings";
 import { Books } from "./Books";
 import { Find } from "./Find";
@@ -17,7 +18,7 @@ export function Library() {
   const c = usePalette();
   const { storageError } = useSession();
   const [tab, select] = useState<(typeof tabs)[number]>(tabs[0]);
-  const [menu, setMenu] = useState(false);
+  const [menu, setMenu] = useState<"main" | "settings">();
   return (
     <View style={{ flex: 1, backgroundColor: c.paper }}>
       <View style={{ ...spread, minHeight: 64, paddingStart: 20, paddingEnd: 8, paddingVertical: 8 }}>
@@ -29,7 +30,7 @@ export function Library() {
             {tab.key === "books" ? brand : tab.title}
           </T>
         </View>
-        <IconButton icon={Menu} label="القائمة" onPress={() => setMenu(true)} />
+        <IconButton icon={Menu} label="القائمة" onPress={() => setMenu("main")} />
       </View>
       {storageError && (
         <T kind="small" accessibilityRole="alert" style={{ paddingHorizontal: 20, paddingBottom: 8 }}>
@@ -58,8 +59,15 @@ export function Library() {
         })}
       </View>
       {menu && (
-        <Sheet title="إعدادات القراءة" close={() => setMenu(false)}>
-          <Settings />
+        <Sheet title={menu === "main" ? brand : "إعدادات القراءة"} close={() => setMenu(undefined)}>
+          {menu === "settings" ? (
+            <Settings />
+          ) : (
+            <>
+              <Option icon={Settings2} label="إعدادات القراءة" onPress={() => setMenu("settings")} />
+              <InfoLinks close={() => setMenu(undefined)} />
+            </>
+          )}
         </Sheet>
       )}
     </View>
