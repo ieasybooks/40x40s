@@ -11,9 +11,11 @@ export function reference({ book, hadith: h }: Passage) {
   const text = [h.sanad, h.matn, h.takhreej, "", source, link].filter((s) => s !== null).join("\n");
   return { location, link, source, text };
 }
-export function correction(passage: Passage, reason: Reason, note: string) {
+export function correction(passage: Passage & { revision: number }, reason: Reason, note: string) {
   const { source, link } = reference(passage);
   const subject = [reason, passage.book.title, "الحديث " + digits(passage.hadith.number)].join(" · ");
-  const body = [reason, source, link, note.trim() ? "\n" + note.trim() : null].filter(Boolean).join("\n");
+  const body = [reason, source, "إصدار المكتبة " + digits(passage.revision), link, note.trim() ? "\n" + note.trim() : null]
+    .filter(Boolean)
+    .join("\n");
   return { body, uri: `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}` };
 }

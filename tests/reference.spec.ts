@@ -10,8 +10,9 @@ test("copy, native web share, source and email drafts include the right referenc
         sessionStorage.setItem("share", JSON.stringify(data));
       },
     });
-    window.open = (url) => {
+    window.open = (url, target) => {
       sessionStorage.setItem("external", String(url));
+      sessionStorage.setItem("target", String(target));
       return null;
     };
   });
@@ -45,6 +46,7 @@ test("copy, native web share, source and email drafts include the right referenc
   await page.getByLabel("ملاحظاتك", { exact: true }).fill("ملاحظة & #");
   await tap("إرسال بالبريد الإلكتروني");
   const draft = new URL((await page.evaluate(() => sessionStorage.getItem("external")))!);
+  expect(await page.evaluate(() => sessionStorage.getItem("target"))).toBe("_self");
   expect(draft.protocol).toBe("mailto:");
   expect(draft.searchParams.get("body")).toContain("ملاحظة & #");
   expect(draft.searchParams.get("body")).toContain(SITE + "/hadith/269");
@@ -83,6 +85,10 @@ test("first launch with no update endpoint, a correction mid-read, and an offlin
   finish();
   await expect.poll(() => page.evaluate(() => localStorage.getItem("library.v1"))).not.toBeNull();
   await expect(page.getByText("ص " + digits(before), { exact: true })).toBeVisible();
+  await button(page, "المزيد").click();
+  await button(page, "الإبلاغ عن خطأ").click();
+  await button(page, "أخرى").click();
+  await expect(page.getByText("إصدار المكتبة " + digits(source.revision))).toBeVisible();
   await page.reload();
   await expect(page.getByText("ص " + digits(entry.page), { exact: true })).toBeVisible();
   await expect(button(page, "إزالة من المحفوظات")).toBeVisible();
@@ -100,7 +106,7 @@ test("support pages, category filter and book-scoped search", async ({ page }) =
   await tap("الأربعون القلبية");
   await page.getByRole("textbox").fill("١٤");
   await expect(button(page, "الأربعون القلبية · الحديث ١٤")).toBeVisible();
-  await expect(page.getByText("١ نتيجة", { exact: true })).toBeVisible();
+  await expect(page.getByText("النتائج · ١", { exact: true })).toBeVisible();
   await tap("القائمة");
   await tap("الدعم والتواصل");
   await expect(page).toHaveURL(/\/support$/);
@@ -110,4 +116,6 @@ test("support pages, category filter and book-scoped search", async ({ page }) =
   await expect(page).toHaveURL(/\/terms$/);
   await tap("عن الموسوعة");
   await expect(page).toHaveURL(/\/about$/);
+  await tap("رجوع");
+  await expect(page.getByRole("textbox")).toHaveValue("١٤");
 });

@@ -1,4 +1,5 @@
 import { test, expect, button } from "./app";
+import { night } from "@forties/design";
 
 for (const [width, height] of [
   [320, 720],
@@ -38,4 +39,22 @@ test("an inactive desktop reader cannot revert the place saved in another screen
   await button(page, "رجوع").click();
   await expect(button(page, "الحديث ١٠، فتح فهرس الكتاب")).toBeVisible();
   await expect(page.getByTestId("entry-385")).toBeInViewport();
+});
+test("system dark mode and phone spacing survive switching tabs", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  const header = page.getByRole("heading", { name: "موسوعة الأربعين" });
+  const card = button(page, "بدء القراءة في الأحاديث القدسية الأربعينية");
+  const ink = await page.evaluate((color) => {
+    const element = document.createElement("span");
+    element.style.color = color;
+    return element.style.color;
+  }, night.ink);
+  await expect(header).toHaveCSS("color", ink);
+  const left = async () => (await card.boundingBox())?.x;
+  expect(await left()).toBe(20);
+  await button(page, "البحث").click();
+  await button(page, "المكتبة").click();
+  expect(await left()).toBe(20);
+  await expect(header).toHaveCSS("color", ink);
 });

@@ -35,6 +35,7 @@ function Hit({ result, query }: { result: Result; query: string }) {
   return (
     <Tap
       label={label}
+      hint={excerpt.split(/\s+/).slice(0, 14).join(" ")}
       onPress={() => router.push(passage ? hadithPath(passage.hadith.id) : bookPath(book.id))}
       style={{ gap: 4, paddingVertical: 16, borderBottomColor: c.line, borderBottomWidth: 1 }}
     >
@@ -105,7 +106,7 @@ export function Find({ saved = false }: { saved?: boolean }) {
         </Tap>
         {(!!query || saved) && (
           <T kind="small" tone="muted" accessibilityLiveRegion="polite">
-            {digits(hits.length)} {saved ? "محفوظ" : "نتيجة"}
+            {saved ? "المحفوظات" : "النتائج"} · {digits(hits.length)}
           </T>
         )}
       </View>

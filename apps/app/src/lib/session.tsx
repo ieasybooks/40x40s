@@ -3,7 +3,7 @@ import { day, night } from "@forties/design";
 import { catalog, CONTENT_PATH, SITE, initialReader, readState, refresh, restore, type Reader, type Library } from "@forties/library";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Constants from "expo-constants";
-import { createContext, useContext, useEffect, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { Platform, useColorScheme, useWindowDimensions } from "react-native";
 import source from "../../../../content/library.json";
 
@@ -17,6 +17,7 @@ type Session = {
   setReader: Dispatch<SetStateAction<Reader>>;
   ready: boolean;
   wide: boolean;
+  compact: boolean;
   storageError: boolean;
   checking: boolean;
 };
@@ -55,12 +56,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [storageError, setError] = useState(false);
   const scheme = useColorScheme();
   const { width } = useWindowDimensions();
-  const dark = reader.theme === "system" ? scheme === "dark" : reader.theme === "dark";
+  const dark = ready && (reader.theme === "system" ? scheme === "dark" : reader.theme === "dark");
+  const persisted = useRef<Reader>(initialReader);
   useEffect(() => {
     let active = true;
     boot ??= load();
     void boot.then((initial) => {
       if (!active) return;
+      persisted.current = initial.reader;
       setReader(initial.reader);
       setLibrary(initial.library);
       setError(initial.storageError);
@@ -77,11 +80,24 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     };
   }, []);
   useEffect(() => {
-    if (!ready || storageError) return;
+    if (!ready || Platform.OS !== "web") return;
+    function sync(event: StorageEvent) {
+      if (event.key !== READER) return;
+      persisted.current = readState(event.newValue);
+      setReader(persisted.current);
+    }
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, [ready]);
+  useEffect(() => {
+    if (!ready || storageError || persisted.current === reader) return;
+    persisted.current = reader;
     void AsyncStorage.setItem(READER, JSON.stringify(reader)).catch(() => setError(true));
   }, [reader, ready, storageError]);
   return (
-    <Context.Provider value={{ library, reader, setReader, ready, storageError, wide: ready && width >= 900, checking }}>
+    <Context.Provider
+      value={{ library, reader, setReader, ready, storageError, wide: ready && width >= 900, compact: ready && width < 370, checking }}
+    >
       <Palette.Provider value={dark ? night : day}>{children}</Palette.Provider>
     </Context.Provider>
   );

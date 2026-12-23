@@ -39,5 +39,6 @@ On macOS run `bun run expo prebuild --platform ios` in `apps/app`, then archive 
 
 - Install a release build, disconnect the network before first launch and test the [reading session](plan.md#a-reading-session-to-test). Check both an Arabic and an English system locale.
 - Open `https://40x40s.com/hadith/269` from another app. Verify the cited text, page, share sheet, copying and draft recipient. Cancel the draft. Check the copy fallback with no mail app configured.
+- Check that search and contents inputs align to the right. With the keyboard open on a small phone, check the correction note and scroll to the mail button.
 - Test the longest title, larger type, collapsed narration chains, TalkBack or VoiceOver, dark mode and the system back gesture.
 - With a test snapshot, check that a new revision remains available after restarting offline and that a damaged response never moves an open passage.

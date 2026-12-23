@@ -10,14 +10,14 @@ The new reader uses the manually imported books. The old Flutter sample data sta
 
 Daily reading plans and reminders, memorization drills and custom collections are outside this release. The reader needs no notification permission.
 
-## Proposed experience
+## Reading and navigation
 
 Three tabs give direct access to **المكتبة**, **البحث** and **المحفوظات**. A reader can open a book or an individual hadith from any tab or from a shared link.
 
 ### المكتبة · Choose a book or resume reading
 
 - On first use, open directly to the books. On later visits, offer **متابعة القراءة** above them with the last book, hadith number and opening words.
-- Show the title, author, topics and actual number of entries. A book can appear under several topics. Filtering by تزكية should find a book also listed under أخلاق.
+- Show the title, author and actual number of entries in the list. Show topics in the filter and the book’s contents. A book can appear under several topics. Filtering by تزكية should find a book also listed under أخلاق.
 - Each book has a contents list, a way to start at the beginning or resume, and a link to its source. Group entries under shared chapter headings. Where a title is missing or only says “الحديث الأول”, show the opening words of the matn beside the number.
 
 ### القراءة · Read a book or one hadith
@@ -48,7 +48,7 @@ Three tabs give direct access to **المكتبة**, **البحث** and **الم
 ### الإبلاغ عن خطأ · Report a correction
 
 - In the hadith’s **⋯** menu, offer **الإبلاغ عن خطأ**. Let the reader select a problem with the matn, sanad, takhreej or diacritics, or choose **أخرى**. A note is optional.
-- **إرسال بالبريد الإلكتروني** opens a draft to `easybooksdev@gmail.com` with the category, book, number, page, permanent link and note. The reader decides whether to send it. If no mail app is available, let them copy the address and report.
+- **إرسال بالبريد الإلكتروني** opens a draft to `easybooksdev@gmail.com` with the category, book, number, page, library revision, permanent link and note. The revision identifies the text on screen even if an update has arrived. The reader decides whether to send it. If no mail app is available, let them copy the address and report.
 - The team checks the source and publishes any correction through the usual app content update. For general app problems, Support also links to public GitHub Issues with a reminder to keep personal information private. Include About, privacy and terms.
 
 ### Offline reading and corrections

@@ -44,6 +44,7 @@ export const catalog = z.object({ revision: id, books: z.array(volume).min(1) })
 });
 export type Library = z.infer<typeof catalog>;
 export type Book = z.infer<typeof volume>;
+export type Edition = { book: Book; revision: number };
 export type Hadith = z.infer<typeof entry>;
 export type Passage = { book: Book; hadith: Hadith };
 export function findPassage(library: Library, id: number): Passage | undefined {

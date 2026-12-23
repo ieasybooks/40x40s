@@ -55,12 +55,21 @@ export function T({ kind = "body", tone = "primary", style, ...props }: TextProp
     />
   );
 }
-type Action = { label: string; onPress: () => void; disabled?: boolean; selected?: boolean; testID?: string; style?: StyleProp<ViewStyle> };
-export function Tap({ label, onPress, disabled, selected, children, style, testID }: Action & { children: ReactNode }) {
+type Action = {
+  label: string;
+  hint?: string;
+  onPress: () => void;
+  disabled?: boolean;
+  selected?: boolean;
+  testID?: string;
+  style?: StyleProp<ViewStyle>;
+};
+export function Tap({ label, hint, onPress, disabled, selected, children, style, testID }: Action & { children: ReactNode }) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityHint={hint}
       accessibilityState={{ disabled, selected }}
       disabled={disabled}
       onPress={onPress}
@@ -114,7 +123,7 @@ export function Sheet({ title, close, children }: { title: string; close: () => 
       <KeyboardAvoidingView
         {...rtl}
         style={{ ...direction, flex: 1, justifyContent: "flex-end", alignItems: "center" }}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior={Platform.select({ ios: "padding", android: "height" })}
       >
         <Pressable
           accessibilityLabel="إغلاق النافذة"

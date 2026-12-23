@@ -3,12 +3,15 @@ import { night } from "@forties/design";
 import { useFonts } from "expo-font";
 import { LocaleProvider, Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { useEffect } from "react";
+import * as SplashScreen from "expo-splash-screen";
 import { Platform, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { Library } from "../features/library/Library";
 import { SessionProvider, usePalette, useSession } from "../lib/session";
 import { direction, row, rtl } from "../ui/common";
 
+if (Platform.OS !== "web") void SplashScreen.preventAutoHideAsync();
 export const unstable_settings = Platform.OS === "web" ? {} : { initialRouteName: "index" };
 
 export default function Layout() {
@@ -29,6 +32,9 @@ export default function Layout() {
 function Screens() {
   const c = usePalette(),
     { wide, ready } = useSession();
+  useEffect(() => {
+    if (ready && Platform.OS !== "web") SplashScreen.hide();
+  }, [ready]);
   return (
     <SafeAreaView {...rtl} style={{ ...direction, flex: 1, backgroundColor: c.paper }}>
       <StatusBar style={c === night ? "light" : "dark"} />

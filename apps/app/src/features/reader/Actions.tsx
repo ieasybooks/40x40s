@@ -3,20 +3,20 @@ import { correction, email, reasons, reference, type Passage, type Reason } from
 import * as Clipboard from "expo-clipboard";
 import { BookOpen, Copy, Ellipsis, Flag, Link2, Mail, Share2 } from "lucide-react-native";
 import { useState } from "react";
-import { Linking, Platform, Share, TextInput } from "react-native";
+import { Platform, Share, TextInput } from "react-native";
 import { usePalette } from "../../lib/session";
 import { IconButton, Option, Sheet, T } from "../../ui/common";
-import { External } from "../../ui/External";
+import { External, openExternal } from "../../ui/External";
 
 const titles = { more: "خيارات الحديث", share: "مشاركة الحديث", source: "مصدر الحديث", report: "الإبلاغ عن خطأ" };
 type Panel = keyof typeof titles;
 
-export function Actions(passage: Passage) {
+export function Actions({ suffix, ...passage }: Passage & { revision: number; suffix: string }) {
   const [panel, setPanel] = useState<Panel>();
   return (
     <>
-      <IconButton icon={Share2} label="مشاركة الحديث" onPress={() => setPanel("share")} />
-      <IconButton icon={Ellipsis} label="المزيد" onPress={() => setPanel("more")} />
+      <IconButton icon={Share2} label={"مشاركة الحديث" + suffix} onPress={() => setPanel("share")} />
+      <IconButton icon={Ellipsis} label={suffix ? "المزيد للحديث" + suffix : "المزيد"} onPress={() => setPanel("more")} />
       {panel && (
         <Sheet title={titles[panel]} close={() => setPanel(undefined)}>
           {panel === "more" ? (
@@ -77,6 +77,7 @@ function ShareText(passage: Passage) {
   async function share(linkOnly: boolean) {
     try {
       if (Platform.OS === "web") await navigator.share(linkOnly ? { url: link } : { text });
+      else if (Platform.OS === "ios" && linkOnly) await Share.share({ url: link });
       else await Share.share({ message: linkOnly ? link : text });
     } catch (e) {
       if (e instanceof Error && e.name === "AbortError") return;
@@ -96,7 +97,7 @@ function ShareText(passage: Passage) {
     </>
   );
 }
-function Report(passage: Passage) {
+function Report(passage: Passage & { revision: number }) {
   const c = usePalette();
   const { copy, notice, reset } = useCopy();
   const [reason, choose] = useState<Reason>(),
@@ -148,11 +149,7 @@ function Report(passage: Passage) {
           <T kind="small" tone="secondary" style={{ marginTop: 12 }}>
             يفتح بريدك مسوّدة تتضمن مرجع الحديث ورابطه وملاحظتك. يمكنك مراجعتها قبل الإرسال.
           </T>
-          <Option
-            icon={Mail}
-            label="إرسال بالبريد الإلكتروني"
-            onPress={() => void Linking.openURL(draft.uri).catch(() => setFailed(true))}
-          />
+          <Option icon={Mail} label="إرسال بالبريد الإلكتروني" onPress={() => void openExternal(draft.uri).catch(() => setFailed(true))} />
           {failed && <T kind="small">تعذّر فتح تطبيق البريد. انسخ العنوان والبلاغ لإرسالهما بنفسك.</T>}
           <T selectable kind="action" tone="secondary" style={{ writingDirection: "ltr", marginTop: 12 }}>
             {email}

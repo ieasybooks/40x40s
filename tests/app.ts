@@ -8,7 +8,7 @@ export const test = base.extend({
   page: async ({ page }, use) => {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    await page.route("**/*", async (route) => {
+    await page.context().route("**/*", async (route) => {
       const url = new URL(route.request().url());
       if (url.origin !== SITE) return route.abort();
       const name = resolve(root, "." + decodeURIComponent(url.pathname));

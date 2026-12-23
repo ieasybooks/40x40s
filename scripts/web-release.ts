@@ -3,6 +3,7 @@ import { brand } from "@forties/design";
 import { readFileSync, writeFileSync, copyFileSync, mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { expo } from "../apps/app/app.json";
+import { description, pages } from "../apps/app/src/features/infoContent";
 import source from "../content/library.json";
 
 const root = resolve(import.meta.dir, "../apps/app/dist");
@@ -10,21 +11,36 @@ const library = catalog.parse(source);
 const read = (path: string) => readFileSync(root + path, "utf8");
 const write = (path: string, value: string) => writeFileSync(root + path, value);
 const xml = (s: string) => s.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-const routes = ["/", "/about", "/terms", "/privacy", "/support"];
-for (const route of routes) read((route === "/" ? "/index" : route) + ".html");
-function finish(path: string, title: string, marker: string) {
-  const html = read(path + ".html");
+const routes: string[] = [];
+function finish(path: string, title: string, marker: string, summary: string) {
+  const file = (path === "/" ? "/index" : path) + ".html";
+  const html = read(file);
   if (!html.includes(marker)) throw new Error("Wrong or missing rendered content at " + path);
   const address = SITE + path;
-  const label = xml(title + " · " + brand);
-  const head = `<title>${label}</title><link rel="canonical" href="${address}"/><meta property="og:title" content="${label}"/><meta property="og:url" content="${address}"/>`;
-  write(path + ".html", html.replace(/<title>[^<]*<\/title>/, head));
+  const label = xml(path === "/" ? brand : title + " · " + brand);
+  const text = summary.trim().replace(/\s+/g, " ");
+  const excerpt = xml(text.length > 175 ? text.slice(0, 175).replace(/\s+\S*$/, "") + "…" : text);
+  const head = [
+    `<title>${label}</title>`,
+    `<link rel="canonical" href="${address}"/>`,
+    `<meta name="description" content="${excerpt}"/>`,
+    `<meta property="og:title" content="${label}"/>`,
+    `<meta property="og:description" content="${excerpt}"/>`,
+    `<meta property="og:url" content="${address}"/>`,
+    `<meta property="og:image" content="${SITE}/icon.png"/>`,
+  ].join("");
+  const output = html.replace(/<meta name="description"[^>]*\/>/, "").replace(/<title>[^<]*<\/title>/, () => head);
+  if (!output.includes(head)) throw new Error("Missing page metadata at " + path);
+  write(file, output);
   routes.push(path);
 }
 if (read(CONTENT_PATH) !== JSON.stringify(published(library))) throw new Error("Library differs from bundle");
+copyFileSync(resolve(import.meta.dir, "../apps/app", expo.icon), root + "/icon.png");
+finish("/", brand, "books", description);
+for (const [path, page] of Object.entries(pages)) finish("/" + path, page.title, page.title, page.body[0]!);
 for (const b of library.books) {
-  finish(bookPath(b.id), b.title, "entry-" + b.hadiths[0]!.id + '"');
-  for (const h of b.hadiths) finish(hadithPath(h.id), b.title + " · الحديث " + digits(h.number), "matn-" + h.id + '"');
+  finish(bookPath(b.id), b.title, "entry-" + b.hadiths[0]!.id + '"', [b.title, b.author, ...b.topics].join(" · "));
+  for (const h of b.hadiths) finish(hadithPath(h.id), b.title + " · الحديث " + digits(h.number), "matn-" + h.id + '"', h.matn);
 }
 copyFileSync(root + "/+not-found.html", root + "/404.html");
 write(
@@ -83,6 +99,8 @@ write(
   "/_headers",
   `/.well-known/apple-app-site-association
   Content-Type: application/json
+/_expo/static/*
+  Cache-Control: public, max-age=31536000, immutable
 ${CONTENT_PATH}
   Cache-Control: public, max-age=0, must-revalidate
 /*

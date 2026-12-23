@@ -2,17 +2,17 @@ import { bookPath, digits, type Book, readingIndex } from "@forties/library";
 import { router } from "expo-router";
 import { ArrowLeft, ChevronDown } from "lucide-react-native";
 import { useState } from "react";
-import { ScrollView, View, useWindowDimensions } from "react-native";
+import { ScrollView, View } from "react-native";
 import { usePalette, useSession } from "../../lib/session";
 import { Cover, Rosette } from "../../ui/Binding";
 import { Option, row, Sheet, spread, T, Tap } from "../../ui/common";
 
 function Resume({ book, started }: { book: Book; started: boolean }) {
-  const { reader } = useSession(),
+  const { reader, compact } = useSession(),
     c = usePalette();
   const i = readingIndex(reader, book),
     h = book.hadiths[i]!;
-  const compact = useWindowDimensions().width < 370;
+
   const label = started ? "متابعة القراءة" : "بدء القراءة";
   return (
     <Tap
@@ -61,9 +61,9 @@ function Resume({ book, started }: { book: Book; started: boolean }) {
 }
 
 export function Books() {
-  const { library, reader } = useSession();
+  const { library, reader, compact } = useSession();
   const c = usePalette();
-  const compact = useWindowDimensions().width < 370;
+
   const [topic, setTopic] = useState<string>(),
     [show, setShow] = useState(false);
   const topics = [...new Set(library.books.flatMap((b) => b.topics))];

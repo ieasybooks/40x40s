@@ -12,7 +12,8 @@ import { Flow } from "./Flow";
 
 export function ReadPage({ id, single = false, home = false }: { id: number; single?: boolean; home?: boolean }) {
   const { library, ready, checking, reader } = useSession();
-  if (!useIsFocused()) return null;
+  const focused = useIsFocused();
+  if (!focused && home) return null;
   const book = home
     ? (library.books.find((b) => b.id === reader.lastBook) ?? library.books[0])
     : single
@@ -28,6 +29,7 @@ export function ReadPage({ id, single = false, home = false }: { id: number; sin
   return (
     <Reader
       key={String(ready) + "-" + id + "-" + book.id}
+      focused={focused}
       initialBook={book}
       start={single ? book.hadiths.findIndex((h) => h.id === id) : readingIndex(reader, book)}
       single={single}
@@ -36,13 +38,26 @@ export function ReadPage({ id, single = false, home = false }: { id: number; sin
   );
 }
 
-function Reader({ initialBook, start, single, home }: { initialBook: Book; start: number; single: boolean; home: boolean }) {
-  // Keep this edition under the reader's finger while new pages pick up a refreshed catalog.
-  const [book] = useState(initialBook);
+function Reader({
+  focused,
+  initialBook,
+  start,
+  single,
+  home,
+}: {
+  focused: boolean;
+  initialBook: Book;
+  start: number;
+  single: boolean;
+  home: boolean;
+}) {
   const c = usePalette(),
-    { reader, setReader, ready } = useSession();
+    { reader, setReader, ready, library } = useSession();
+  // The visible text and any correction drafts must refer to the same revision.
+  const [edition] = useState({ book: initialBook, revision: library.revision });
+  const { book } = edition;
   const [index, setIndex] = useState(start);
-  const [engaged, setEngaged] = useState(!home);
+  const entered = useRef(false);
   const [panel, setPanel] = useState<"index" | "font">();
 
   const { width } = useWindowDimensions();
@@ -55,8 +70,9 @@ function Reader({ initialBook, start, single, home }: { initialBook: Book; start
   const counter =
     book.hadiths[last]!.number === last + 1 ? `${digits(current.number)} من ${digits(last + 1)}` : "الحديث " + digits(current.number);
   const select = (i: number) => {
+    if (!focused || !ready) return;
     setIndex(i);
-    setEngaged(true);
+    setReader((r) => remember(r, { book, hadith: book.hadiths[i]! }));
   };
   const jump = (i: number) => {
     setPanel(undefined);
@@ -68,8 +84,19 @@ function Reader({ initialBook, start, single, home }: { initialBook: Book; start
   };
   const keep = () => setReader((r) => remember(r, { book, hadith: current }));
   useEffect(() => {
-    if (ready && engaged && !single) setReader((r) => remember(r, { book, hadith: current }));
-  }, [book, current, engaged, ready, setReader, single]);
+    if (!focused) {
+      entered.current = false;
+      return;
+    }
+    if (!ready || single || home || entered.current) return;
+    entered.current = true;
+    const target = readingIndex(reader, book);
+    if (target !== index) {
+      setIndex(target);
+      scroll.current(target);
+    }
+    setReader((r) => remember(r, { book, hadith: book.hadiths[target]! }));
+  }, [book, index, reader, ready, focused, setReader, single, home]);
   return (
     <View style={{ flex: 1, backgroundColor: c.paper }}>
       <View style={{ ...row, minHeight: 64, gap: 4, paddingHorizontal: 8, paddingVertical: 8 }}>
@@ -99,17 +126,23 @@ function Reader({ initialBook, start, single, home }: { initialBook: Book; start
       </View>
       {single ? (
         <ScrollView contentContainerStyle={{ paddingHorizontal: 24 }}>
-          <Article book={book} hadith={current} />
+          <Article {...edition} hadith={current} />
           <Option
             label="القراءة من هنا"
             onPress={() => {
               keep();
-              router.replace(bookPath(book.id));
+              router.dismissTo(bookPath(book.id));
             }}
           />
         </ScrollView>
       ) : (
-        <Flow key={[width, reader.size, reader.collapseChains].join("-")} book={book} index={index} select={select} register={register} />
+        <Flow
+          key={[width, reader.size, reader.collapseChains].join("-")}
+          edition={edition}
+          index={index}
+          select={select}
+          register={register}
+        />
       )}
       <View style={{ ...spread, minHeight: 64, paddingHorizontal: 16, borderTopWidth: 1, borderColor: c.line }}>
         <Tap label="الحديث السابق" onPress={() => jump(index - 1)} disabled={!index} style={{ ...row, minHeight: 44, gap: 4 }}>

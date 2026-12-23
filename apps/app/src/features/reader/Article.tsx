@@ -1,18 +1,21 @@
 import { Actions } from "./Actions";
 import { fonts } from "@forties/design";
-import { digits, headings, toggleBookmark, type Passage } from "@forties/library";
+import { digits, headings, toggleBookmark, type Edition, type Hadith } from "@forties/library";
 import { Bookmark } from "lucide-react-native";
 import { useState } from "react";
 import { View } from "react-native";
 import { usePalette, useSession } from "../../lib/session";
 import { IconButton, row, spread, T, Tap } from "../../ui/common";
 
-export function Article({ book, hadith: h, focus, showChapter = true }: Passage & { focus?: () => void; showChapter?: boolean }) {
+type ArticleProps = Edition & { hadith: Hadith; focus?: () => void; showChapter?: boolean };
+export function Article({ book, revision, hadith: h, focus, showChapter = true }: ArticleProps) {
   const c = usePalette(),
     { reader, setReader } = useSession();
   const [expanded, expand] = useState(false);
   const { number, chapter, title } = headings(h);
   const saved = reader.bookmarks.includes(h.id);
+  const suffix = focus ? " " + digits(h.number) : "";
+  const saveLabel = saved ? (focus ? "إزالة الحديث" + suffix + " من المحفوظات" : "إزالة من المحفوظات") : "حفظ الحديث" + suffix;
   const boost = (reader.size - 1) * 3;
   const text = (size: number) => ({ fontSize: size + boost, lineHeight: Math.ceil((size + boost) * 1.8) });
   const collapsible = reader.collapseChains && h.sanad && h.sanad.length > 100;
@@ -51,7 +54,7 @@ export function Article({ book, hadith: h, focus, showChapter = true }: Passage 
       )}
       {collapsible && (
         <Tap
-          label={expanded ? "طيّ السند" : "عرض السند"}
+          label={(expanded ? "طيّ السند" : "عرض السند") + (focus ? " للحديث" + suffix : "")}
           onPress={() => expand(!expanded)}
           style={{ minHeight: 44, justifyContent: "center" }}
         >
@@ -78,13 +81,8 @@ export function Article({ book, hadith: h, focus, showChapter = true }: Passage 
           ص {digits(h.page)}
         </T>
         <View style={{ ...row, marginEnd: -12 }}>
-          <IconButton
-            icon={Bookmark}
-            active={saved}
-            label={saved ? "إزالة من المحفوظات" : "حفظ الحديث"}
-            onPress={() => setReader((r) => toggleBookmark(r, h.id))}
-          />
-          <Actions book={book} hadith={h} />
+          <IconButton icon={Bookmark} active={saved} label={saveLabel} onPress={() => setReader((r) => toggleBookmark(r, h.id))} />
+          <Actions book={book} hadith={h} revision={revision} suffix={suffix} />
         </View>
       </View>
     </View>

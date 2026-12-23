@@ -1,12 +1,13 @@
-import { hadithPath, type Book } from "@forties/library";
+import { hadithPath, type Edition } from "@forties/library";
 import { router } from "expo-router";
 import { type ComponentRef, useCallback, useLayoutEffect, useRef, useState } from "react";
 import { ScrollView, View } from "react-native";
 import { usePalette } from "../../lib/session";
 import { Article } from "./Article";
 
-type FlowProps = { book: Book; index: number; select: (index: number) => void; register: (jump: (index: number) => void) => void };
-export function Flow({ book, index, select, register }: FlowProps) {
+type FlowProps = { edition: Edition; index: number; select: (index: number) => void; register: (jump: (index: number) => void) => void };
+export function Flow({ edition, index, select, register }: FlowProps) {
+  const { book } = edition;
   const c = usePalette();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const offsets = useRef<number[]>([]);
@@ -38,7 +39,8 @@ export function Flow({ book, index, select, register }: FlowProps) {
         if (target.current !== null) jump(target.current);
       }}
       onScroll={(ev) => {
-        if (target.current !== null) return;
+        // React Native Web can deliver its final scroll event after the view is hidden or removed.
+        if (!scroll.current || !ev.nativeEvent.layoutMeasurement.height || target.current !== null) return;
         const y = ev.nativeEvent.contentOffset.y;
         const i = offsets.current.findLastIndex((top) => top <= y + 48);
         if (i >= 0 && i !== index) select(i);
@@ -60,7 +62,7 @@ export function Flow({ book, index, select, register }: FlowProps) {
           }}
         >
           <Article
-            book={book}
+            {...edition}
             hadith={h}
             showChapter={h.section !== book.hadiths[i - 1]?.section}
             focus={() => router.push(hadithPath(h.id))}
