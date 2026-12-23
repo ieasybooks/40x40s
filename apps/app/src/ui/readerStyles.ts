@@ -1,6 +1,9 @@
 import { day, night } from "@forties/design";
 import { compactGutter, compactWidth, palette, regularGutter, wideWidth } from "../lib/display";
 
+// React Native Web rounds the visual viewport to the nearest pixel at fractional zoom.
+const minWidth = (width: number) => `(min-width: ${width - 0.5}px)`;
+
 export const easeOut = "cubic-bezier(0.22, 1, 0.36, 1)";
 export const readerStyles = `
 :root {
@@ -14,7 +17,7 @@ html, body { background: var(--paper); height: 100%; overflow: hidden; }
 #root { height: 100%; height: 100dvh; display: flex; flex: 1; }
 html[data-typesetting] #root, html[data-typesetting] #app-banner { visibility: hidden; }
 * { scrollbar-width: thin; scrollbar-color: #797b742e transparent; }
-@media (min-width: ${wideWidth}px) {
+@media ${minWidth(wideWidth)} {
   [data-part="page"], [data-part="home-reader"] { max-width: none !important; }
   [data-part="resume"] { display: none !important; }
   [data-part="book-filter"] { padding-top: 0 !important; min-height: 48px !important; }
@@ -26,13 +29,13 @@ html[data-typesetting] #root, html[data-typesetting] #app-banner { visibility: h
   }
   html:not([data-restoring="home"]) [data-part="open-book"] + [role="button"] { --line: transparent; }
 }
-@media not all and (min-width: ${wideWidth}px) {
+@media not all and ${minWidth(wideWidth)} {
   [data-part="sidebar"], [data-part="home-reader"] { display: none !important; }
   [data-part="home-library"] { width: 100% !important; max-width: 640px; margin-inline: auto; border: 0 !important; }
   html[data-restoring="home"] [data-part="book-list"] { visibility: hidden; }
 }
 html[data-restoring] [data-part="reader"] { visibility: hidden; }
-@media not all and (min-width: ${compactWidth}px) {
+@media not all and ${minWidth(compactWidth)} {
   :root { --gutter: ${compactGutter}px; }
   [data-part="book-title"] { font-size: 17px !important; }
   [data-part="rosette"] { inset-inline-end: -88px !important; }

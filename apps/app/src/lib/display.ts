@@ -41,13 +41,15 @@ export const beforePaint = `(function () {
     html.dataset.typesetting = "";
     var faces = ${JSON.stringify(Object.values(families))};
     window.fortiesFonts = new Promise(function (resolve) {
+      setTimeout(resolve, 1500);
       document.addEventListener("readystatechange", function () {
-        setTimeout(resolve, 1500);
         Promise.allSettled(faces.map(function (face) { return document.fonts.load("16px " + face); })).then(resolve);
       }, { once: true });
     }).then(function () {
       faces.forEach(function (face) {
-        if (!document.fonts.check("16px " + face)) html.style.setProperty("--font-" + face, "system-ui");
+        if (document.readyState === "loading" || !document.fonts.check("16px " + face)) {
+          html.style.setProperty("--font-" + face, "system-ui");
+        }
       });
       delete html.dataset.typesetting;
     });
@@ -70,7 +72,7 @@ export const beforePaint = `(function () {
     html.dataset.restoring = home && reader.lastBook ? "home" : "reader";
     function fallback() { delete html.dataset.restoring; }
     window.addEventListener("error", function (event) {
-      if (event.target instanceof HTMLScriptElement) fallback();
+      if (event.target instanceof HTMLScriptElement && event.target.src.includes("/_expo/static/js/")) fallback();
     }, true);
     window.addEventListener("load", function () { setTimeout(fallback, 4000); }, { once: true });
   }

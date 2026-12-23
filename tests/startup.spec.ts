@@ -70,6 +70,12 @@ test("the saved hadith is the first visible passage on desktop", async ({ page }
   });
   await beforeExpo(page, "/", async () => {
     await expect(button(page, "الأربعون القلبية")).toBeInViewport();
+    await page.evaluate(() => {
+      const script = document.createElement("script");
+      script.src = "/unrelated.js";
+      document.head.append(script);
+      return new Promise<void>((resolve) => script.addEventListener("error", () => resolve(), { once: true }));
+    });
     await expect(page.getByTestId("continuous")).toBeHidden();
   });
   await expect(page.getByTestId("matn-269")).toBeInViewport();
