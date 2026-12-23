@@ -1,0 +1,6 @@
+{
+  "name": "@forties/design",
+  "private": true,
+  "type": "module",
+  "main": "./index.ts"
+}

@@ -1,0 +1,48 @@
+{
+  "expo": {
+    "name": "موسوعة الأربعين",
+    "slug": "40x40s",
+    "scheme": "forties",
+    "userInterfaceStyle": "automatic",
+    "icon": "./assets/app/icon.png",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.ieasybooks.forties",
+      "infoPlist": { "ITSAppUsesNonExemptEncryption": false, "CFBundleLocalizations": ["ar"] },
+      "associatedDomains": ["applinks:40x40s.com"]
+    },
+    "android": {
+      "package": "com.ieasybooks.forties",
+      "adaptiveIcon": { "foregroundImage": "./assets/app/adaptive.png", "backgroundColor": "#104f41" },
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.VIBRATE"
+      ],
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "category": ["BROWSABLE", "DEFAULT"],
+          "data": [
+            { "scheme": "https", "host": "40x40s.com", "pathPrefix": "/hadith/" },
+            { "scheme": "https", "host": "40x40s.com", "pathPrefix": "/book/" }
+          ]
+        }
+      ]
+    },
+    "web": { "bundler": "metro", "output": "static", "name": "موسوعة الأربعين", "favicon": "./assets/app/icon.png" },
+    "plugins": [
+      ["expo-router", { "sitemap": false, "asyncRoutes": false }],
+      "expo-font",
+      "expo-status-bar",
+      [
+        "expo-splash-screen",
+        { "image": "./assets/app/splash.png", "imageWidth": 112, "backgroundColor": "#fcfaf4", "dark": { "backgroundColor": "#171b19" } }
+      ],
+      "./plugins/with-release-signing"
+    ]
+  }
+}

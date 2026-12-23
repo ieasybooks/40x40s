@@ -1,0 +1,27 @@
+{
+  "name": "40x40s",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.4",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "bun run content:build && bun run --cwd apps/app dev",
+    "content:build": "bun scripts/build-content.ts",
+    "web:build": "bun run content:build && bun run --cwd apps/app export:web",
+    "typecheck": "tsc -p tsconfig.json && tsc -p apps/app/tsconfig.json",
+    "check": "bun run content:build && bun run typecheck && bun run test",
+    "test": "bun test packages/ scripts/",
+    "test:e2e": "playwright test",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@forties/library": "workspace:*",
+    "@playwright/test": "1.65.1",
+    "@types/bun": "1.4.4",
+    "typescript": "7.0.2",
+    "prettier": "3.10.1"
+  }
+}
