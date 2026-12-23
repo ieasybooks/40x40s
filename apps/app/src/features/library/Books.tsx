@@ -8,6 +8,7 @@ import { readingRoute } from "../../lib/readingRoute";
 import { usePalette, useSession } from "../../lib/session";
 import { Cover, Rosette } from "../../ui/Binding";
 import { icon, inlineButton, ListRow, Option, row, spread, T, Tap } from "../../ui/common";
+import { webPart } from "../../ui/motion";
 
 function Resume({ book, started }: { book: Book; started: boolean }) {
   const { reader, compact, gutter } = useSession(),
@@ -24,12 +25,13 @@ function Resume({ book, started }: { book: Book; started: boolean }) {
       style={{ backgroundColor: c.green, overflow: "hidden", minHeight: 136, borderRadius: 16, justifyContent: "center" }}
     >
       <View
+        {...webPart("rosette")}
         pointerEvents="none"
         style={{ position: "absolute", end: compact ? -88 : -100, opacity: 0.58, transform: [{ rotate: "-8deg" }] }}
       >
         <Rosette size={compact ? 168 : 208} />
       </View>
-      <View style={{ width: "68%", gap: 4, paddingStart: gutter, paddingVertical: 16 }}>
+      <View style={{ width: "68%", gap: 4, paddingStart: gutter(), paddingVertical: 16 }}>
         <View style={{ ...row, gap: 8 }}>
           <T kind="small" tone="foil">
             {label}
@@ -64,7 +66,7 @@ function Resume({ book, started }: { book: Book; started: boolean }) {
 }
 
 export function Books() {
-  const { library, homeBook, reader, compact, gutter, wide } = useSession();
+  const { library, homeBook, reader, compact, gutter, wide, ready } = useSession();
   const c = usePalette();
   const path = usePathname();
 
@@ -72,12 +74,12 @@ export function Books() {
     [show, setShow] = useState(false);
   const topics = [...new Set(library.books.flatMap((b) => b.topics))];
   const books = library.books.filter((b) => !topic || b.topics.includes(topic));
-  const sidebar = Platform.OS === "web" && wide;
-  const current = sidebar ? (path === "/" ? homeBook.id : readingRoute(path, library)?.book.id) : undefined;
+  const sidebar = Platform.OS === "web" && (wide || (!ready && path !== "/"));
+  const current = path === "/" ? homeBook.id : readingRoute(path, library)?.book.id;
   return (
-    <ScrollView testID="books" contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: 16 }}>
+    <ScrollView {...webPart("book-list")} testID="books" contentContainerStyle={{ paddingHorizontal: gutter(), paddingBottom: 16 }}>
       {!topic && !sidebar && <Resume book={homeBook} started={reader.lastBook === homeBook.id} />}
-      <View style={{ ...spread, minHeight: sidebar ? 48 : 56, paddingTop: sidebar ? 0 : 12 }}>
+      <View {...webPart("book-filter")} style={{ ...spread, minHeight: 56, paddingTop: 12 }}>
         <View style={{ ...row, gap: 8 }}>
           <T kind="title" accessibilityRole="header">
             الكتب
@@ -97,7 +99,8 @@ export function Books() {
         <ListRow
           key={b.id}
           label={b.title}
-          current={current === b.id}
+          part={current === b.id ? "open-book" : undefined}
+          current={sidebar && current === b.id}
           onPress={() => router.push(bookPath(b.id))}
           divider={false}
           style={{ paddingVertical: 0 }}
@@ -107,21 +110,21 @@ export function Books() {
             style={{
               flex: 1,
               borderTopWidth: i ? 1 : 0,
-              borderColor: current === b.id || current === books[i - 1]?.id ? "transparent" : c.line,
+              borderColor: c.line,
               minHeight: 84,
               justifyContent: "center",
               paddingVertical: 12,
               gap: 4,
             }}
           >
-            <T kind="book" tone={current === b.id ? "ink" : "primary"} style={compact ? { fontSize: 17 } : undefined}>
+            <T {...webPart("book-title")} kind="book" style={compact ? { fontSize: 17 } : undefined}>
               {b.title}
             </T>
             <View style={spread}>
               <T kind="small" tone="secondary" style={{ flex: 1 }}>
                 {b.shortAuthor ?? b.author}
               </T>
-              <T tone={current === b.id ? "secondary" : "muted"} kind="small">
+              <T tone="muted" kind="small">
                 {digits(b.hadiths.length)} حديثًا
               </T>
             </View>

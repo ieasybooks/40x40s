@@ -11,6 +11,7 @@ import { switchTab, TabTransition } from "../../ui/motion";
 import { Books } from "./Books";
 import { Find } from "./Find";
 
+const mark = require("@forties/design/mark.png");
 const tabs = [
   { key: "books", title: "المكتبة", icon: BookOpen },
   { key: "search", title: "البحث", icon: Search },
@@ -23,11 +24,9 @@ export function Library() {
   const [menu, setMenu] = useState<"main" | "settings">();
   return (
     <View style={{ flex: 1, backgroundColor: c.paper }}>
-      <View style={{ ...spread, minHeight: 64, paddingStart: gutter, paddingEnd: gutter - 12, paddingVertical: 8 }}>
+      <View style={{ ...spread, minHeight: 64, paddingStart: gutter(), paddingEnd: gutter(-12), paddingVertical: 8 }}>
         <View style={{ ...row, gap: 8, flex: 1 }}>
-          {tab.key === "books" && (
-            <Image source={require("@forties/design/mark.png")} style={{ width: 32, height: 20 }} resizeMode="contain" />
-          )}
+          {tab.key === "books" && <Image source={mark} defaultSource={mark} style={{ width: 32, height: 20 }} resizeMode="contain" />}
           <T accessibilityRole="header" kind="heading" tone="ink" style={{ flexShrink: 1 }}>
             {tab.key === "books" ? brand : tab.title}
           </T>
@@ -35,7 +34,7 @@ export function Library() {
         <IconButton icon={Menu} label="القائمة" onPress={() => setMenu("main")} />
       </View>
       {storageError && (
-        <T kind="small" accessibilityRole="alert" style={{ paddingHorizontal: gutter, paddingBottom: 8 }}>
+        <T kind="small" accessibilityRole="alert" style={{ paddingHorizontal: gutter(), paddingBottom: 8 }}>
           تعذّر حفظ التغييرات على جهازك. ستبقى متاحة حتى تغلق الموسوعة.
         </T>
       )}

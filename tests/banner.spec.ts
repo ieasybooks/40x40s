@@ -1,5 +1,5 @@
 import { SITE } from "@forties/library";
-import { button, expect, test } from "./app";
+import { beforeExpo, button, expect, test } from "./app";
 
 const appleId = process.env.EXPO_PUBLIC_APPLE_APP_ID;
 const huaweiId = process.env.EXPO_PUBLIC_HUAWEI_APP_ID;
@@ -15,28 +15,16 @@ const intent = (path: string) =>
 test.describe("the mobile app banner", () => {
   test.use({ userAgent: android, hasTouch: true });
   test("Android gets the passage before Expo starts, follows navigation and can reclaim the space", async ({ page }) => {
-    let resume!: () => void;
-    const held = new Promise<void>((resolve) => {
-      resume = resolve;
-    });
-    await page.route("**/_expo/static/js/**", async (route) => {
-      await held;
-      await route.fallback();
-    });
-    await page.goto("/hadith/269?from=share", { waitUntil: "commit" });
     const bar = page.locator("#app-banner");
     const link = bar.getByRole("link");
     const root = page.locator("#root");
-    try {
+    await beforeExpo(page, "/hadith/269?from=share", async () => {
       await expect(bar).toBeVisible();
       await expect(link).toHaveAttribute("href", intent("hadith/269?from=share"));
       await expect(page.getByTestId("matn-269")).toBeVisible();
       await expect(page.locator("body[data-ready]")).toHaveCount(0);
       expect((await root.boundingBox())!.y).toBe(60);
-    } finally {
-      resume();
-    }
-    await page.locator("body[data-ready]").waitFor();
+    });
     const box = (await root.boundingBox())!;
     expect(box.height + box.y).toBe(page.viewportSize()!.height);
     await button(page, "الحديث التالي").tap();

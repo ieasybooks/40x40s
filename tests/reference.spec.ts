@@ -65,7 +65,7 @@ test("copy, native web share, source and email drafts include the right referenc
   await expect(button(page, "مصدر الكتاب")).toHaveCount(0);
   await tap("إغلاق");
   await tap("فهرس الكتاب");
-  await expect(page.getByText(book.author, { exact: true })).toBeVisible();
+  await expect(page.getByRole("dialog").getByText(book.author, { exact: true })).toBeVisible();
   await expect(button(page, "مصدر الكتاب")).toHaveCount(0);
   expect(await page.evaluate(() => sessionStorage.getItem("external"))).toBeNull();
   await tap("إغلاق");

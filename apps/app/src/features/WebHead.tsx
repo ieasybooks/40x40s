@@ -1,9 +1,9 @@
-import { brand, night } from "@forties/design";
+import { brand, day, night } from "@forties/design";
 import { digits, SITE, type Library } from "@forties/library";
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { useUnstableGlobalHref } from "expo-router";
 import { description, languages, pageNames, pagePath, pages, type Language } from "./infoContent";
-import { usePalette } from "../lib/session";
+import { useSession } from "../lib/session";
 import { readingRoute } from "../lib/readingRoute";
 import { appPath, isAppPage, routeEvent } from "./stores/links";
 
@@ -32,11 +32,20 @@ export function WebHead({ path, library }: { path: string; library: Library }) {
   const en = path.startsWith("/en/");
   const meta = metadata(path, library, en ? "en" : "ar");
   const lang = meta && en ? "en" : "ar";
-  const theme = usePalette() === night ? "night" : "day";
+  const {
+    ready,
+    reader: { theme },
+  } = useSession();
   const href = useUnstableGlobalHref();
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
+  useLayoutEffect(() => {
+    if (!ready) return;
+    if (theme === "system") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = theme === "dark" ? "night" : "day";
+    for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+      const dark = theme === "dark" || (theme === "system" && meta.media.includes("dark"));
+      meta.content = dark ? night.paper : day.paper;
+    }
+  }, [ready, theme]);
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "en" ? "ltr" : "rtl";

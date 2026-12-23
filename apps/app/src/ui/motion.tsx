@@ -32,6 +32,7 @@ export function useRouteFade(path: string, ready: boolean) {
   useEffect(() => {
     if (!web || !ready) return;
     let frame = requestAnimationFrame(() => {
+      delete document.documentElement.dataset.restoring;
       frame = requestAnimationFrame(() => {
         document.body.dataset.ready = "true";
       });

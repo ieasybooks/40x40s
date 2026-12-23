@@ -182,8 +182,8 @@ export function Sheet({ title, tall, close, children }: SheetProps) {
           <View
             style={{
               ...spread,
-              paddingStart: gutter,
-              paddingEnd: gutter - 12,
+              paddingStart: gutter(),
+              paddingEnd: gutter(-12),
               paddingBottom: 8,
               borderBottomWidth: 1,
               borderColor: c.line,
@@ -205,7 +205,7 @@ export function Sheet({ title, tall, close, children }: SheetProps) {
             key={title}
             keyboardShouldPersistTaps="handled"
             alwaysBounceVertical={false}
-            contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: 4, paddingBottom: 24 }}
+            contentContainerStyle={{ paddingHorizontal: gutter(), paddingTop: 4, paddingBottom: 24 }}
           >
             {typeof children === "function" ? children(dismiss) : children}
           </ScrollView>

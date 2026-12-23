@@ -1,23 +1,43 @@
 import { day, night } from "@forties/design";
-
-const palette = (c: typeof day) => `
-  --paper: ${c.paper};
-  --panel: ${c.panel};
-  --ink: ${c.ink};
-  --text: ${c.primary};
-  --muted: ${c.muted};
-  --line: ${c.line};
-  --hover-opacity: ${c === night ? 0.07 : 0.055};
-`;
+import { compactGutter, compactWidth, palette, regularGutter, wideWidth } from "../lib/display";
 
 export const easeOut = "cubic-bezier(0.22, 1, 0.36, 1)";
 export const readerStyles = `
 :root {
   ${palette(day)}
+  --gutter: ${regularGutter}px;
   --ease: ${easeOut};
 }
 @media (prefers-color-scheme: dark) { html:not([data-theme="day"]) { ${palette(night)} } }
 html[data-theme="night"] { ${palette(night)} }
+html, body { background: var(--paper); height: 100%; overflow: hidden; }
+#root { height: 100%; height: 100dvh; display: flex; flex: 1; }
+html[data-typesetting] #root { visibility: hidden; }
+* { scrollbar-width: thin; scrollbar-color: #797b742e transparent; }
+@media (min-width: ${wideWidth}px) {
+  [data-part="page"], [data-part="home-reader"] { max-width: none !important; }
+  [data-part="resume"] { display: none !important; }
+  [data-part="book-filter"] { padding-top: 0 !important; min-height: 48px !important; }
+  html:not([data-restoring="home"]) [data-part="open-book"] {
+    background-color: var(--current);
+    --primary: var(--ink);
+    --muted: var(--secondary);
+    --line: transparent;
+  }
+  html:not([data-restoring="home"]) [data-part="open-book"] + [role="button"] { --line: transparent; }
+}
+@media not all and (min-width: ${wideWidth}px) {
+  [data-part="sidebar"], [data-part="home-reader"] { display: none !important; }
+  [data-part="home-library"] { width: 100% !important; max-width: 640px; margin-inline: auto; border: 0 !important; }
+  html[data-restoring="home"] [data-part="book-list"] { visibility: hidden; }
+}
+html[data-restoring] [data-part="reader"] { visibility: hidden; }
+@media not all and (min-width: ${compactWidth}px) {
+  :root { --gutter: ${compactGutter}px; }
+  [data-part="book-title"] { font-size: 17px !important; }
+  [data-part="rosette"] { inset-inline-end: -88px !important; }
+  [data-part="rosette"] svg { width: 168px; height: 168px; }
+}
 [data-part="grip"] { touch-action: none; user-select: none; cursor: grab; }
 [data-part="grip"]:active { cursor: grabbing; }
 [data-part="search"] input, [data-part="heading"][tabindex="-1"] { outline: none; }

@@ -119,7 +119,7 @@ export function Info({ page, lang = "ar" }: { page: PageName; lang?: Language })
           alignSelf: "center",
           width: "100%",
           maxWidth: 680,
-          paddingHorizontal: gutter + 4,
+          paddingHorizontal: gutter(4),
           paddingVertical: 24,
           gap: 24,
         }}

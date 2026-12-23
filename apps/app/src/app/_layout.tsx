@@ -11,7 +11,7 @@ import { WebHead } from "../features/WebHead";
 import { isAppPage } from "../features/stores/links";
 import { Library } from "../features/library/Library";
 import { SessionProvider, usePalette, useSession } from "../lib/session";
-import { useRouteFade } from "../ui/motion";
+import { useRouteFade, webPart } from "../ui/motion";
 import { direction, row, rtl } from "../ui/common";
 
 if (Platform.OS !== "web") void SplashScreen.preventAutoHideAsync();
@@ -37,7 +37,8 @@ function Screens() {
     { wide, ready, library } = useSession();
   const path = usePathname();
   const appPage = isAppPage(path);
-  const sidebar = wide && !appPage;
+  const home = path === "/";
+  const sidebar = (Platform.OS === "web" || wide) && !appPage;
   const layer = useRouteFade(path, ready);
   useEffect(() => {
     if (ready && Platform.OS !== "web") SplashScreen.hide();
@@ -48,15 +49,20 @@ function Screens() {
       <StatusBar style={c === night ? "light" : "dark"} />
       <LocaleProvider direction="rtl">
         <View
+          ref={wide ? undefined : layer}
           pointerEvents={ready ? "auto" : "none"}
           style={{ ...row, flex: 1, alignItems: "stretch", alignSelf: "center", maxWidth: 1140, width: "100%" }}
         >
           {sidebar && (
-            <View style={{ width: 388, borderEndWidth: 1, borderColor: c.line }}>
+            <View {...webPart(home ? "home-library" : "sidebar")} style={{ width: 388, borderEndWidth: 1, borderColor: c.line }}>
               <Library />
             </View>
           )}
-          <View ref={layer} style={{ flex: 1, minWidth: 0, maxWidth: wide || appPage ? undefined : 640, marginHorizontal: "auto" }}>
+          <View
+            {...webPart(home ? "home-reader" : "page")}
+            ref={wide ? layer : undefined}
+            style={{ flex: 1, minWidth: 0, maxWidth: wide || appPage ? undefined : 640, marginHorizontal: "auto" }}
+          >
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.paper }, animation: "none" }} />
           </View>
         </View>

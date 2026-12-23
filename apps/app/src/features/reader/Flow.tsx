@@ -24,6 +24,11 @@ export function Flow({ book, open, index, select, register }: FlowProps) {
   const target = useRef<number | null>(index);
   const frame = useRef<number | null>(null);
   const readAt = useRef<(y: number) => void>(() => {});
+  // The web onLayout callback can run after the first frame of a restored book.
+  useLayoutEffect(() => {
+    const node = scroll.current;
+    if (Platform.OS === "web" && node instanceof HTMLElement && node.clientHeight) setHeight(node.clientHeight);
+  }, []);
   // On web, loading a font or unfolding a chain moves later passages without resizing them.
   const measureWeb = useCallback(() => {
     if (Platform.OS !== "web") return;
@@ -113,7 +118,7 @@ export function Flow({ book, open, index, select, register }: FlowProps) {
                 }
           }
           style={{
-            paddingHorizontal: gutter + 4,
+            paddingHorizontal: gutter(4),
             minHeight: i === book.hadiths.length - 1 ? height : undefined,
             borderBottomColor: c.line,
             borderBottomWidth: 1,

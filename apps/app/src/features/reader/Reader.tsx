@@ -2,8 +2,9 @@ import { bookPath, digits, findPassage, hadithPath, readingIndex, remember, type
 import { router, useIsFocused } from "expo-router";
 import { ArrowLeft, BookOpen, ChevronDown, ChevronLeft, ChevronRight, List } from "lucide-react-native";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ScrollView, useWindowDimensions, View } from "react-native";
+import { Platform, ScrollView, useWindowDimensions, View } from "react-native";
 import { Sheet } from "../../ui/Sheet";
+import { webPart } from "../../ui/motion";
 import { usePalette, useSession } from "../../lib/session";
 import { Back, buttonInset, icon, IconButton, inlineButton, ListRow, row, spread, T, Tap } from "../../ui/common";
 import { Settings } from "../Settings";
@@ -17,6 +18,7 @@ export function ReadPage({ id, single = false }: { id?: number; single?: boolean
   const { library, homeBook, ready, checking, reader, wide } = useSession();
   const focused = useIsFocused();
   const home = id === undefined;
+  const web = Platform.OS === "web";
   // A report can outlive the two-column home reader when the device rotates.
   const [actions, openActions] = useState<Edition & ActionPanel>();
   if (!focused && home && wide) return null;
@@ -30,9 +32,8 @@ export function ReadPage({ id, single = false }: { id?: number; single?: boolean
     );
   return (
     <>
-      {home && !wide ? (
-        <Library />
-      ) : (
+      {home && !wide && !web && <Library />}
+      {(!home || wide || (web && !ready)) && (
         <Reader
           key={String(ready) + "-" + id + "-" + book.id}
           focused={focused}
@@ -68,6 +69,8 @@ function Reader({
   // The visible text and any correction drafts must refer to the same revision.
   const [edition] = useState({ book: initialBook, revision: library.revision });
   const { book } = edition;
+  // Keep the shared home HTML small on phones while filling the first desktop viewport.
+  const preview = home && !ready && Platform.OS === "web";
   const [index, setIndex] = useState(start);
   const entered = useRef(false);
   const [panel, setPanel] = useState<"index" | "font">();
@@ -110,7 +113,7 @@ function Reader({
     setReader((r) => remember(r, { book, hadith: book.hadiths[target]! }));
   }, [book, index, reader, ready, focused, setReader, single, home]);
   return (
-    <View style={{ flex: 1, backgroundColor: c.paper }}>
+    <View {...webPart("reader")} style={{ flex: 1, backgroundColor: c.paper }}>
       <View style={{ ...row, minHeight: 64, gap: 4, paddingHorizontal: 8, paddingVertical: 8 }}>
         {!home && <Back />}
         <Tap
@@ -143,7 +146,7 @@ function Reader({
         <View style={{ height: 2, width: `${(100 * (index + 1)) / (last + 1)}%`, backgroundColor: c.ink }} />
       </View>
       {single ? (
-        <ScrollView contentContainerStyle={{ paddingHorizontal: gutter + 4 }}>
+        <ScrollView contentContainerStyle={{ paddingHorizontal: gutter(4) }}>
           <Article open={open} hadith={current} />
           <ListRow
             label="القراءة من هنا"
@@ -164,7 +167,7 @@ function Reader({
       ) : (
         <Flow
           key={[width, reader.size, reader.collapseChains].join("-")}
-          book={book}
+          book={preview ? { ...book, hadiths: book.hadiths.slice(0, 3) } : book}
           open={open}
           index={index}
           select={select}

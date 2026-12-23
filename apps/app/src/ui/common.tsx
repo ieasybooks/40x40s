@@ -128,7 +128,7 @@ export function ListRow({
         marginHorizontal: -buttonInset.paddingHorizontal,
         paddingHorizontal: buttonInset.paddingHorizontal,
         borderRadius: buttonInset.borderRadius,
-        backgroundColor: action.current ? c.ink + "1a" : undefined,
+        backgroundColor: action.current ? (Platform.OS === "web" ? "var(--current)" : c.ink + "1a") : undefined,
       }}
     >
       <View

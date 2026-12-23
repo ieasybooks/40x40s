@@ -17,9 +17,9 @@ import Constants from "expo-constants";
 import { createContext, useContext, useEffect, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { Platform, useColorScheme, useWindowDimensions } from "react-native";
 import source from "../../../../content/library.json";
+import { compactGutter, compactWidth, initialFonts, pageColors, readerKey, regularGutter, webGutter, wideWidth } from "./display";
 
 const bundled = catalog.parse(source);
-const READER = "reader.v1";
 const origin = Platform.OS === "web" ? "" : __DEV__ && Constants.expoConfig?.hostUri ? `http://${Constants.expoConfig.hostUri}` : SITE;
 const endpoint = process.env.EXPO_PUBLIC_LIBRARY_URL ?? origin + CONTENT_PATH;
 type Session = {
@@ -30,7 +30,7 @@ type Session = {
   ready: boolean;
   wide: boolean;
   compact: boolean;
-  gutter: number;
+  gutter: typeof webGutter;
   storageError: boolean;
   checking: boolean;
 };
@@ -44,7 +44,7 @@ export function useSession() {
 export const usePalette = () => useContext(Palette);
 
 async function load() {
-  const [content, user] = await Promise.allSettled([readCache(), AsyncStorage.getItem(READER)]);
+  const [content, user] = await Promise.allSettled([readCache(), AsyncStorage.getItem(readerKey), initialFonts()]);
   const snapshot = restore(bundled, content.status === "fulfilled" ? content.value : null);
   const reader = readState(user.status === "fulfilled" ? user.value : null);
   const update = refresh(snapshot, endpoint).then(async (next) => {
@@ -69,7 +69,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [storageError, setError] = useState(false);
   const scheme = useColorScheme();
   const { width } = useWindowDimensions();
-  const compact = ready && width < 370;
+  const compact = ready && width < compactWidth;
+  const gutter = Platform.OS === "web" ? webGutter : (offset = 0) => (compact ? compactGutter : regularGutter) + offset;
   const dark = ready && (reader.theme === "system" ? scheme === "dark" : reader.theme === "dark");
   const persisted = useRef<Reader>(initialReader);
   useEffect(() => {
@@ -96,7 +97,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!ready || Platform.OS !== "web") return;
     function sync(event: StorageEvent) {
-      if (event.key !== READER) return;
+      if (event.key !== readerKey) return;
       persisted.current = readState(event.newValue);
       setReader(persisted.current);
     }
@@ -106,7 +107,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!ready || storageError || persisted.current === reader) return;
     persisted.current = reader;
-    void AsyncStorage.setItem(READER, JSON.stringify(reader)).catch(() => setError(true));
+    void AsyncStorage.setItem(readerKey, JSON.stringify(reader)).catch(() => setError(true));
   }, [reader, ready, storageError]);
   const homeBook = library.books.find((b) => b.id === reader.lastBook) ?? library.books[0]!;
   return (
@@ -118,13 +119,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         setReader,
         ready,
         storageError,
-        wide: ready && width >= 900,
+        wide: ready && width >= wideWidth,
         compact,
-        gutter: compact ? 16 : 20,
+        gutter,
         checking,
       }}
     >
-      <Palette.Provider value={dark ? night : day}>{children}</Palette.Provider>
+      <Palette.Provider value={Platform.OS === "web" ? pageColors : dark ? night : day}>{children}</Palette.Provider>
     </Context.Provider>
   );
 }

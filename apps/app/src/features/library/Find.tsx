@@ -119,7 +119,7 @@ export function Find({ saved = false }: { saved?: boolean }) {
   );
   return (
     <View style={{ flex: 1 }}>
-      <View style={{ paddingHorizontal: gutter }}>
+      <View style={{ paddingHorizontal: gutter() }}>
         {!saved && <SearchField inputRef={field} label="البحث في الكتب والأحاديث" value={input} onChange={setInput} />}
         {(!saved || !!scope || hits.length > 0) && (
           <View style={{ ...spread, minHeight: 48 }}>
@@ -141,7 +141,7 @@ export function Find({ saved = false }: { saved?: boolean }) {
         )}
       </View>
       {!saved && !query ? (
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: 12, paddingHorizontal: gutter }}>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: 12, paddingHorizontal: gutter() }}>
           <T kind="small" tone="muted" accessibilityRole="header">
             اقتراحات البحث
           </T>
@@ -161,7 +161,7 @@ export function Find({ saved = false }: { saved?: boolean }) {
         <FlatList
           key={(scope ?? "all") + ":" + query}
           data={hits}
-          contentContainerStyle={{ paddingHorizontal: gutter }}
+          contentContainerStyle={{ paddingHorizontal: gutter() }}
           keyboardShouldPersistTaps="handled"
           testID="results"
           keyExtractor={(r) => (r.passage ? "h" + r.passage.hadith.id : "b" + r.book.id)}
