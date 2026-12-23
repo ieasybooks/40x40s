@@ -1,22 +1,9 @@
 import { fonts } from "@forties/design";
-import { Check, ChevronRight, X, type LucideIcon } from "lucide-react-native";
+import { Check, ChevronRight, type LucideIcon } from "lucide-react-native";
 import { router } from "expo-router";
 import { type ReactNode } from "react";
-import {
-  Modal,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-  type TextProps,
-  type StyleProp,
-  type ViewStyle,
-} from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useSheetDismiss, webPart } from "./motion";
+import { Platform, Pressable, Text, type TextProps, type StyleProp, type ViewStyle } from "react-native";
+import { webPart } from "./motion";
 import { usePalette } from "../lib/session";
 
 export const row = { flexDirection: "row", alignItems: "center" } as const;
@@ -117,73 +104,4 @@ export function goBack() {
 }
 export function Back() {
   return <IconButton label="رجوع" icon={ChevronRight} onPress={goBack} />;
-}
-export function Sheet({
-  title,
-  close,
-  children,
-}: {
-  title: string;
-  close: () => void;
-  children: ReactNode | ((dismiss: () => void) => ReactNode);
-}) {
-  const c = usePalette(),
-    insets = useSafeAreaInsets();
-  const { sheet, backdrop, dismiss } = useSheetDismiss(close);
-  return (
-    <Modal visible transparent animationType="none" onRequestClose={dismiss} statusBarTranslucent>
-      <KeyboardAvoidingView
-        {...rtl}
-        style={{ ...direction, flex: 1, justifyContent: "flex-end", alignItems: "center" }}
-        behavior={Platform.select({ ios: "padding", android: "height" })}
-      >
-        <Pressable
-          {...webPart("backdrop")}
-          ref={backdrop}
-          accessibilityLabel="إغلاق النافذة"
-          accessibilityRole="button"
-          onPress={dismiss}
-          style={[StyleSheet.absoluteFill, { backgroundColor: "#0c0f0e66" }]}
-        />
-        <View
-          {...webPart("sheet")}
-          ref={sheet}
-          accessibilityViewIsModal
-          style={{
-            backgroundColor: c.panel,
-            width: "100%",
-            maxWidth: 600,
-            maxHeight: "86%",
-            borderTopLeftRadius: 20,
-            borderTopRightRadius: 20,
-            paddingBottom: insets.bottom,
-            overflow: "hidden",
-          }}
-        >
-          <View
-            style={{
-              ...spread,
-              paddingStart: 20,
-              paddingEnd: 8,
-              paddingVertical: 8,
-              minHeight: 64,
-              borderBottomWidth: 1,
-              borderColor: c.line,
-            }}
-          >
-            <T accessibilityRole="header" kind="title" style={{ flex: 1 }}>
-              {title}
-            </T>
-            <IconButton label="إغلاق" icon={X} onPress={dismiss} />
-          </View>
-          <ScrollView
-            keyboardShouldPersistTaps="handled"
-            contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: 24 }}
-          >
-            {typeof children === "function" ? children(dismiss) : children}
-          </ScrollView>
-        </View>
-      </KeyboardAvoidingView>
-    </Modal>
-  );
 }

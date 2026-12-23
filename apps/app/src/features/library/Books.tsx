@@ -3,9 +3,10 @@ import { router } from "expo-router";
 import { ArrowLeft, ChevronDown } from "lucide-react-native";
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
+import { Sheet } from "../../ui/Sheet";
 import { usePalette, useSession } from "../../lib/session";
 import { Cover, Rosette } from "../../ui/Binding";
-import { Option, row, Sheet, spread, T, Tap } from "../../ui/common";
+import { Option, row, spread, T, Tap } from "../../ui/common";
 
 function Resume({ book, started }: { book: Book; started: boolean }) {
   const { reader, compact } = useSession(),
@@ -120,15 +121,7 @@ export function Books() {
         <Sheet title="التصنيفات" close={() => setShow(false)}>
           {(dismiss) =>
             [undefined, ...topics].map((t) => (
-              <Option
-                key={t ?? "all"}
-                label={t ?? "كل التصنيفات"}
-                selected={t === topic}
-                onPress={() => {
-                  setTopic(t);
-                  dismiss();
-                }}
-              />
+              <Option key={t ?? "all"} label={t ?? "كل التصنيفات"} selected={t === topic} onPress={() => dismiss(() => setTopic(t))} />
             ))
           }
         </Sheet>

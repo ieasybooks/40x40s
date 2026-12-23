@@ -3,9 +3,11 @@ import { router, useIsFocused } from "expo-router";
 import { ChevronDown, ChevronLeft, ChevronRight, List } from "lucide-react-native";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ScrollView, useWindowDimensions, View } from "react-native";
+import { Sheet } from "../../ui/Sheet";
 import { usePalette, useSession } from "../../lib/session";
-import { Back, IconButton, Option, row, Sheet, spread, T, Tap } from "../../ui/common";
+import { Back, IconButton, Option, row, spread, T, Tap } from "../../ui/common";
 import { Settings } from "../Settings";
+import { Actions, type ActionPanel } from "./Actions";
 import { Article } from "./Article";
 import { Contents } from "./Contents";
 import { Flow, type Jump } from "./Flow";
@@ -58,7 +60,7 @@ function Reader({
   const { book } = edition;
   const [index, setIndex] = useState(start);
   const entered = useRef(false);
-  const [panel, setPanel] = useState<"index" | "font">();
+  const [panel, setPanel] = useState<"index" | "font" | ActionPanel>();
 
   const { width } = useWindowDimensions();
   const scroll = useRef<Jump>(() => {});
@@ -125,7 +127,7 @@ function Reader({
       </View>
       {single ? (
         <ScrollView contentContainerStyle={{ paddingHorizontal: 24 }}>
-          <Article {...edition} hadith={current} />
+          <Article open={setPanel} hadith={current} />
           <Option
             label="القراءة من هنا"
             onPress={() => {
@@ -137,7 +139,8 @@ function Reader({
       ) : (
         <Flow
           key={[width, reader.size, reader.collapseChains].join("-")}
-          edition={edition}
+          book={book}
+          open={setPanel}
           index={index}
           select={select}
           register={register}
@@ -172,23 +175,14 @@ function Reader({
           <ChevronLeft size={18} color={c.ink} />
         </Tap>
       </View>
-      {!!panel && (
-        <Sheet title={panel === "font" ? "إعدادات القراءة" : book.title} close={() => setPanel(undefined)}>
-          {(dismiss) =>
-            panel === "font" ? (
-              <Settings />
-            ) : (
-              <Contents
-                book={book}
-                index={index}
-                jump={(i) => {
-                  dismiss();
-                  jump(i);
-                }}
-              />
-            )
-          }
-        </Sheet>
+      {typeof panel === "object" ? (
+        <Actions {...edition} {...panel} close={() => setPanel(undefined)} />
+      ) : (
+        panel && (
+          <Sheet title={panel === "font" ? "إعدادات القراءة" : book.title} tall={panel === "index"} close={() => setPanel(undefined)}>
+            {(dismiss) => (panel === "font" ? <Settings /> : <Contents book={book} index={index} jump={(i) => dismiss(() => jump(i))} />)}
+          </Sheet>
+        )
       )}
     </View>
   );

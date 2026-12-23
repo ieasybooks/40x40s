@@ -1,14 +1,14 @@
-import { Actions } from "./Actions";
+import type { ActionPanel } from "./Actions";
 import { fonts } from "@forties/design";
-import { digits, headings, toggleBookmark, type Edition, type Hadith } from "@forties/library";
-import { Bookmark } from "lucide-react-native";
+import { digits, headings, toggleBookmark, type Hadith } from "@forties/library";
+import { Bookmark, Ellipsis, Share2 } from "lucide-react-native";
 import { useState } from "react";
 import { View } from "react-native";
 import { usePalette, useSession } from "../../lib/session";
 import { IconButton, row, spread, T, Tap } from "../../ui/common";
 
-type ArticleProps = Edition & { hadith: Hadith; focus?: () => void; showChapter?: boolean };
-export function Article({ book, revision, hadith: h, focus, showChapter = true }: ArticleProps) {
+type ArticleProps = { open: (action: ActionPanel) => void; hadith: Hadith; focus?: () => void; showChapter?: boolean };
+export function Article({ open, hadith: h, focus, showChapter = true }: ArticleProps) {
   const c = usePalette(),
     { reader, setReader } = useSession();
   const [expanded, expand] = useState(false);
@@ -88,7 +88,12 @@ export function Article({ book, revision, hadith: h, focus, showChapter = true }
             label={saveLabel}
             onPress={() => setReader((r) => toggleBookmark(r, h.id))}
           />
-          <Actions book={book} hadith={h} revision={revision} suffix={suffix} />
+          <IconButton icon={Share2} label={"مشاركة الحديث" + suffix} onPress={() => open({ initial: "share", hadith: h })} />
+          <IconButton
+            icon={Ellipsis}
+            label={suffix ? "المزيد للحديث" + suffix : "المزيد"}
+            onPress={() => open({ initial: "more", hadith: h })}
+          />
         </View>
       </View>
     </View>

@@ -2,6 +2,8 @@ export const readerStyles = `
 :root {
   --ease: cubic-bezier(0.22, 0.68, 0.32, 1);
 }
+[data-part="grip"] { touch-action: none; user-select: none; cursor: grab; }
+[data-part="grip"]:active { cursor: grabbing; }
 button:focus-visible,
 [role="button"]:focus-visible,
 a:focus-visible {
@@ -9,7 +11,7 @@ a:focus-visible {
   outline-offset: -2px;
 }
 @media (hover: hover) and (pointer: fine) {
-  [role="button"]:not([aria-disabled="true"], [data-part="backdrop"])::after {
+  [role="button"]:not([aria-disabled="true"], [aria-hidden="true"])::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -43,12 +45,6 @@ a:focus-visible {
   [data-part="bookmark"] [fill="none"] {
     fill: transparent;
   }
-  [data-part="backdrop"] {
-    animation: shade-in 220ms var(--ease);
-  }
-  [data-part="sheet"] {
-    animation: sheet-in 220ms var(--ease);
-  }
   ::view-transition-group(library-tabs),
   ::view-transition-old(library-tabs),
   ::view-transition-new(library-tabs) {
@@ -68,17 +64,6 @@ a:focus-visible {
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none;
-  }
-}
-@keyframes shade-in {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes sheet-in {
-  from {
-    opacity: 0;
-    transform: translateY(28px);
   }
 }
 `;

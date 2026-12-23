@@ -1,15 +1,21 @@
-import { hadithPath, type Edition } from "@forties/library";
+import { hadithPath, type Book } from "@forties/library";
 import { router } from "expo-router";
 import { type ComponentRef, useCallback, useLayoutEffect, useRef, useState } from "react";
 import { Platform, ScrollView, View } from "react-native";
 import { usePalette } from "../../lib/session";
 import { motionEnabled } from "../../ui/motion";
+import type { ActionPanel } from "./Actions";
 import { Article } from "./Article";
 
 export type Jump = (index: number, smooth?: boolean) => void;
-type FlowProps = { edition: Edition; index: number; select: (index: number) => void; register: (jump: Jump) => void };
-export function Flow({ edition, index, select, register }: FlowProps) {
-  const { book } = edition;
+type FlowProps = {
+  book: Book;
+  open: (action: ActionPanel) => void;
+  index: number;
+  select: (index: number) => void;
+  register: (jump: Jump) => void;
+};
+export function Flow({ book, open, index, select, register }: FlowProps) {
   const c = usePalette();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const offsets = useRef<number[]>([]);
@@ -113,7 +119,7 @@ export function Flow({ edition, index, select, register }: FlowProps) {
           }}
         >
           <Article
-            {...edition}
+            open={open}
             hadith={h}
             showChapter={h.section !== book.hadiths[i - 1]?.section}
             focus={() => router.push(hadithPath(h.id))}

@@ -4,8 +4,9 @@ import { router } from "expo-router";
 import { ChevronDown, Search, X } from "lucide-react-native";
 import { useDeferredValue, useMemo, useState } from "react";
 import { FlatList, Text, TextInput, View } from "react-native";
+import { Sheet } from "../../ui/Sheet";
 import { usePalette, useSession } from "../../lib/session";
-import { IconButton, Option, row, Sheet, spread, T, Tap } from "../../ui/common";
+import { IconButton, Option, row, spread, T, Tap } from "../../ui/common";
 
 function Highlight({ text, query }: { text: string; query: string }) {
   const c = usePalette();
@@ -142,10 +143,7 @@ export function Find({ saved = false }: { saved?: boolean }) {
                 key={b?.id ?? "all"}
                 label={b?.title ?? "كل الكتب"}
                 selected={b?.id === scope}
-                onPress={() => {
-                  setScope(b?.id);
-                  dismiss();
-                }}
+                onPress={() => dismiss(() => setScope(b?.id))}
               />
             ))
           }

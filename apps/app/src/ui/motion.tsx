@@ -60,28 +60,3 @@ export function TabTransition({ children }: { children: ReactNode }) {
     </ViewTransition>
   );
 }
-
-export function useSheetDismiss(close: () => void) {
-  const sheet = useRef<ComponentRef<typeof View>>(null);
-  const backdrop = useRef<ComponentRef<typeof View>>(null);
-  const exit = useRef<Animation | null>(null);
-  useLayoutEffect(
-    () => () => {
-      if (exit.current) exit.current.onfinish = exit.current.oncancel = null;
-    },
-    [],
-  );
-  function dismiss() {
-    const panel = sheet.current,
-      shade = backdrop.current;
-    if (exit.current) return;
-    if (!motionEnabled() || !(panel instanceof HTMLElement) || !(shade instanceof HTMLElement) || !panel.animate) return close();
-    panel.inert = true;
-    const options = { duration: 160, easing, fill: "forwards" } as const;
-    shade.animate({ opacity: 0 }, options);
-    const animation = panel.animate({ transform: "translateY(24px)", opacity: 0 }, options);
-    exit.current = animation;
-    animation.onfinish = animation.oncancel = close;
-  }
-  return { sheet, backdrop, dismiss };
-}

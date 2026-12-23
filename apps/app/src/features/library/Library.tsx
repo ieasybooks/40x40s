@@ -3,8 +3,9 @@ import { brand } from "@forties/design";
 import { BookOpen, Bookmark, Menu, Search, Settings2 } from "lucide-react-native";
 import { useState } from "react";
 import { Image, View } from "react-native";
+import { Sheet } from "../../ui/Sheet";
 import { usePalette, useSession } from "../../lib/session";
-import { IconButton, Option, row, Sheet, spread, T, Tap } from "../../ui/common";
+import { IconButton, Option, row, spread, T, Tap } from "../../ui/common";
 import { Settings } from "../Settings";
 import { switchTab, TabTransition } from "../../ui/motion";
 import { Books } from "./Books";
@@ -61,14 +62,16 @@ export function Library() {
       </View>
       {menu && (
         <Sheet title={menu === "main" ? brand : "إعدادات القراءة"} close={() => setMenu(undefined)}>
-          {menu === "settings" ? (
-            <Settings />
-          ) : (
-            <>
-              <Option icon={Settings2} label="إعدادات القراءة" onPress={() => setMenu("settings")} />
-              <InfoLinks close={() => setMenu(undefined)} />
-            </>
-          )}
+          {(dismiss) =>
+            menu === "settings" ? (
+              <Settings />
+            ) : (
+              <>
+                <Option icon={Settings2} label="إعدادات القراءة" onPress={() => setMenu("settings")} />
+                <InfoLinks dismiss={dismiss} />
+              </>
+            )
+          }
         </Sheet>
       )}
     </View>

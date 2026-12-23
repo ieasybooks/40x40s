@@ -6,20 +6,14 @@ import { ChevronLeft, ChevronRight } from "lucide-react-native";
 import { Platform, Pressable, ScrollView, View, type TextStyle } from "react-native";
 import { usePalette, useSession } from "../lib/session";
 import { External } from "../ui/External";
+import type { Dismiss } from "../ui/Sheet";
 import { Option, row, T } from "../ui/common";
 import { pageNames, pagePath, pages, runs, type Language, type PageName } from "./infoContent";
 import { appPath } from "./stores/links";
 
-export function InfoLinks({ close }: { close: () => void }) {
+export function InfoLinks({ dismiss }: { dismiss: Dismiss }) {
   return pageNames.map((page) => (
-    <Option
-      key={page}
-      label={pages[page].ar.title}
-      onPress={() => {
-        close();
-        router.push(pagePath(page, "ar"));
-      }}
-    />
+    <Option key={page} label={pages[page].ar.title} onPress={() => dismiss(() => router.push(pagePath(page, "ar")))} />
   ));
 }
 

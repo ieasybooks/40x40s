@@ -1,40 +1,36 @@
 import { fonts } from "@forties/design";
-import { correction, email, reasons, reference, type Passage, type Reason } from "@forties/library";
+import { correction, email, reasons, reference, type Edition, type Hadith, type Passage, type Reason } from "@forties/library";
 import * as Clipboard from "expo-clipboard";
-import { BookOpen, Copy, Ellipsis, Flag, Link2, Mail, Share2 } from "lucide-react-native";
+import { BookOpen, Copy, Flag, Link2, Mail, Share2 } from "lucide-react-native";
 import { useState } from "react";
 import { Platform, Share, TextInput } from "react-native";
+import { Sheet } from "../../ui/Sheet";
 import { usePalette } from "../../lib/session";
-import { IconButton, Option, Sheet, T } from "../../ui/common";
+import { Option, T } from "../../ui/common";
 import { openExternal } from "../../ui/External";
 
 const titles = { more: "خيارات الحديث", share: "مشاركة الحديث", source: "مصدر الحديث", report: "الإبلاغ عن خطأ" };
 type Panel = keyof typeof titles;
 
-export function Actions({ suffix, ...passage }: Passage & { revision: number; suffix: string }) {
-  const [panel, setPanel] = useState<Panel>();
+export type ActionPanel = { initial: "share" | "more"; hadith: Hadith };
+export function Actions({ initial, close, ...passage }: Edition & ActionPanel & { close: () => void }) {
+  const [panel, setPanel] = useState<Panel>(initial);
   return (
-    <>
-      <IconButton icon={Share2} label={"مشاركة الحديث" + suffix} onPress={() => setPanel("share")} />
-      <IconButton icon={Ellipsis} label={suffix ? "المزيد للحديث" + suffix : "المزيد"} onPress={() => setPanel("more")} />
-      {panel && (
-        <Sheet title={titles[panel]} close={() => setPanel(undefined)}>
-          {panel === "more" ? (
-            <>
-              <Option label="نسخ ومشاركة" icon={Share2} onPress={() => setPanel("share")} />
-              <Option label={titles.source} icon={BookOpen} onPress={() => setPanel("source")} />
-              <Option label={titles.report} icon={Flag} onPress={() => setPanel("report")} />
-            </>
-          ) : panel === "report" ? (
-            <Report {...passage} />
-          ) : panel === "share" ? (
-            <ShareText {...passage} />
-          ) : (
-            <Source {...passage} />
-          )}
-        </Sheet>
+    <Sheet title={titles[panel]} close={close}>
+      {panel === "more" ? (
+        <>
+          <Option label="نسخ ومشاركة" icon={Share2} onPress={() => setPanel("share")} />
+          <Option label={titles.source} icon={BookOpen} onPress={() => setPanel("source")} />
+          <Option label={titles.report} icon={Flag} onPress={() => setPanel("report")} />
+        </>
+      ) : panel === "report" ? (
+        <Report {...passage} />
+      ) : panel === "share" ? (
+        <ShareText {...passage} />
+      ) : (
+        <Source {...passage} />
       )}
-    </>
+    </Sheet>
   );
 }
 
