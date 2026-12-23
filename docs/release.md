@@ -35,13 +35,15 @@ The [manifest](../.release-please-manifest.json) starts at app version 1.0.1. Th
 
 1. Use Conventional Commits. A `fix:` raises the patch version, `feat:` raises the minor version and a breaking change raises the major version. The **Commits** check verifies that releasing commits and the PR title affect a tracked folder. Use `content:` for catalog edits and `ci:` or `docs:` for tooling or documentation. Those changes ship with the site and leave native versions alone.
 2. Release please maintains a version and changelog PR. Add the new version’s Arabic and English notes in `apps/app/store/release-notes/<version>/` on main before merging it. The PR’s **Release check** validates the pending version against the listing and updates its lockfile. Run `bun run web:build && bun run store:screenshots` when the interface changes. The images use the actual Arabic web export at phone and tablet sizes. Review them and run `bun run store:check`.
-3. Ali squash-merges the release PR. Release please creates the GitHub release and tag. [Release apps](../.github/workflows/release.yml) builds the exact tagged commit after it passes checks. Manually pushing a matching version tag also starts a real release. A non-version tag such as `v-dry-run` signs builds and validates them with the stores without submitting.
+3. Ali squash-merges the release PR. Release please creates the GitHub release and tag. [Release apps](../.github/workflows/release.yml) builds the exact tagged commit after it passes checks. Manually pushing a matching version tag also starts a real release. A non-version tag such as `v-dry-run` signs builds and validates them with the stores without submitting. Each dry-run job uses the same temporary next patch version so Apple and Google can validate a fresh build number. The committed version stays unchanged.
 
 The ieasybooks Vault verifies GitHub OIDC claims for `AliOsm`, the ref and the calling and called workflows. The web job gets only `FORTIES_WEB_DEPLOY_TOKEN` for `forties-web`. Store jobs use the shared Android upload key, Apple distribution certificate and store API credentials. Run **Release please** on main with **access-check** selected to test allowed and refused requests without building or publishing.
 
 ### Before the first store release
 
-Confirm the app records, signing capabilities, contact details and age ratings against [store.json](../apps/app/store/store.json). Apple and Google Play are enabled. The workflow audits store settings before submitting the listing. Google Play may require the first release to be sent for review from its draft in Play Console.
+Version 1.0.1 is the starting point for release please. No store submission or Git tag was made at setup. To ship 1.0.1 itself, tag a main commit with passing **Checks** as `v1.0.1` when ready to submit. Otherwise merge the next version PR for the first store release.
+
+Confirm the app records, signing capabilities, contact details and age ratings against [store.json](../apps/app/store/store.json). Apple and Google Play are enabled. The workflow audits store settings before submitting the listing. Fastlane asks Apple to release automatically after approval. Google Play may require the first release to be sent for review from its draft in Play Console.
 
 AppGallery is disabled until it assigns an ID. Add the numeric ID as a string at `appGallery.appId` and include `appGallery` in `stores`. The workflow then audits the Huawei settings, uploads the signed APK and submits it for review.
 

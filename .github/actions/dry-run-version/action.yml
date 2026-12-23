@@ -1,0 +1,24 @@
+name: Dry run version
+description: Raises the apps to the next patch version for a dry run, with this version's release notes.
+# Apple and Google reject reused build numbers even for validation. Run
+# after frozen installation in each build and store job so the binary and
+# its metadata have the same version without changing the committed lockfile.
+runs:
+  using: composite
+  steps:
+    - name: Build a dry run as the next patch version
+      shell: bash
+      working-directory: apps/app
+      run: |
+        version=$(jq -r .version package.json)
+        if ! [[ $version =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+          echo "::error::apps/app/package.json's version, $version, isn't major.minor.patch."
+          exit 1
+        fi
+        next="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.$((BASH_REMATCH[3] + 1))"
+        jq --arg version "$next" '.version = $version' package.json > "$RUNNER_TEMP/package.json"
+        mv "$RUNNER_TEMP/package.json" package.json
+        if [ ! -e "store/release-notes/$next" ]; then
+          cp -R "store/release-notes/$version" "store/release-notes/$next"
+        fi
+        echo "This dry run of $version builds and checks as $next."
