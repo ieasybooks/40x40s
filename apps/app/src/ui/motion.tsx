@@ -9,12 +9,12 @@ import {
   type ReactNode,
 } from "react";
 import { Platform, type View } from "react-native";
+import { easeOut } from "./readerStyles";
 
 const web = Platform.OS === "web";
 export const motionEnabled = () =>
   web && typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: no-preference)").matches;
 export const webPart = (part: string) => (web ? { dataSet: { part } } : {});
-const easing = "cubic-bezier(.22,.68,.32,1)";
 
 export function useRouteFade(path: string, ready: boolean) {
   const layer = useRef<ComponentRef<typeof View>>(null);
@@ -24,7 +24,7 @@ export function useRouteFade(path: string, ready: boolean) {
     previous.current = path;
     const node = layer.current;
     if (!changed || !motionEnabled() || !(node instanceof HTMLElement) || !node.animate) return;
-    const fade = node.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 180, easing });
+    const fade = node.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 180, easing: easeOut });
     return () => fade.cancel();
   }, [path]);
 

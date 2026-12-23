@@ -7,6 +7,7 @@ for (const [width, height] of [
   [1280, 880],
 ] as const) {
   test("Folio layout at " + width, async ({ page }, testInfo) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width, height });
     await page.goto("/");
     await expect(button(page, "المكتبة")).toBeVisible();

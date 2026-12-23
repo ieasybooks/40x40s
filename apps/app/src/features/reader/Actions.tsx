@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Platform, Share, TextInput } from "react-native";
 import { Sheet } from "../../ui/Sheet";
 import { usePalette } from "../../lib/session";
-import { Option, T } from "../../ui/common";
+import { icon, Option, row, T, Tap } from "../../ui/common";
 import { openExternal } from "../../ui/External";
 
 const titles = { more: "خيارات الحديث", share: "مشاركة الحديث", source: "مصدر الحديث", report: "الإبلاغ عن خطأ" };
@@ -38,11 +38,11 @@ function Source(passage: Passage) {
   const { source } = reference(passage);
   return (
     <>
-      <T selectable kind="book" style={{ paddingVertical: 12 }}>
+      <T selectable kind="book" tone="ink" style={{ paddingVertical: 12 }}>
         {source}
       </T>
       {passage.hadith.takhreej && (
-        <T selectable tone="secondary" kind="quote" style={{ paddingBottom: 12 }}>
+        <T selectable kind="quote" style={{ paddingBottom: 12 }}>
           {passage.hadith.takhreej}
         </T>
       )}
@@ -83,10 +83,14 @@ function ShareText(passage: Passage) {
     <>
       {canShare && <Option label="مشاركة النص" icon={Share2} onPress={() => void share(false)} />}
       <Option label="نسخ الحديث مع المصدر" icon={Copy} onPress={() => void copy(text, "نُسخ الحديث مع المصدر")} />
-      {canShare && <Option label="مشاركة الرابط فقط" icon={Link2} onPress={() => void share(true)} />}
+      {canShare && <Option label="مشاركة الرابط فقط" icon={Share2} onPress={() => void share(true)} />}
       <Option label="نسخ الرابط" icon={Link2} onPress={() => void copy(link, "نُسخ الرابط")} />
-      {notice}
-      <T selectable kind="quote" style={{ paddingVertical: 12 }}>
+      {notice ?? (
+        <T kind="action" tone="muted" style={{ paddingVertical: 8 }}>
+          معاينة النص
+        </T>
+      )}
+      <T selectable kind="quote">
         {text}
       </T>
     </>
@@ -101,7 +105,7 @@ function Report(passage: Passage & { revision: number }) {
   const draft = reason ? correction(passage, reason, note) : null;
   return (
     <>
-      <T tone="secondary" kind="action" style={{ paddingVertical: 12 }}>
+      <T tone="ink" kind="action" style={{ paddingVertical: 12 }}>
         {passage.book.title} · {reference(passage).location}
       </T>
       {reasons.map((r) => (
@@ -139,13 +143,37 @@ function Report(passage: Passage & { revision: number }) {
               lineHeight: 28,
               color: c.primary,
               textAlign: "right",
+              writingDirection: "rtl",
             }}
           />
           <T kind="small" tone="secondary" style={{ marginTop: 12 }}>
-            يفتح بريدك مسوّدة تتضمن مرجع الحديث ورابطه وملاحظتك. يمكنك مراجعتها قبل الإرسال.
+            راجع المسوّدة في تطبيق البريد قبل إرسالها. ستجد فيها مرجع الحديث ورابطه وملاحظتك.
           </T>
-          <Option icon={Mail} label="إرسال بالبريد الإلكتروني" onPress={() => void openExternal(draft.uri).catch(() => setFailed(true))} />
-          {failed && <T kind="small">تعذّر فتح تطبيق البريد. انسخ العنوان والبلاغ لإرسالهما بنفسك.</T>}
+          <Tap
+            part="send"
+            label="إرسال بالبريد الإلكتروني"
+            onPress={() => void openExternal(draft.uri).catch(() => setFailed(true))}
+            style={{
+              ...row,
+              justifyContent: "center",
+              borderRadius: 8,
+              gap: 8,
+              padding: 12,
+              minHeight: 48,
+              marginVertical: 12,
+              backgroundColor: c.ink,
+            }}
+          >
+            <Mail {...icon} color={c.paper} />
+            <T kind="action" style={{ color: c.paper, flexShrink: 1 }}>
+              إرسال بالبريد الإلكتروني
+            </T>
+          </Tap>
+          {failed && (
+            <T accessibilityRole="alert" kind="small">
+              تعذّر فتح تطبيق البريد. انسخ العنوان والبلاغ لإرسالهما بنفسك.
+            </T>
+          )}
           <T selectable kind="action" tone="secondary" style={{ writingDirection: "ltr", marginTop: 12 }}>
             {email}
           </T>

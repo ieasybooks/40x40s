@@ -36,7 +36,8 @@ function Screens() {
   const c = usePalette(),
     { wide, ready, library } = useSession();
   const path = usePathname();
-  const sidebar = wide && !isAppPage(path);
+  const appPage = isAppPage(path);
+  const sidebar = wide && !appPage;
   const layer = useRouteFade(path, ready);
   useEffect(() => {
     if (ready && Platform.OS !== "web") SplashScreen.hide();
@@ -55,7 +56,7 @@ function Screens() {
               <Library />
             </View>
           )}
-          <View ref={layer} style={{ flex: 1, minWidth: 0, maxWidth: wide ? undefined : 640, marginHorizontal: "auto" }}>
+          <View ref={layer} style={{ flex: 1, minWidth: 0, maxWidth: wide || appPage ? undefined : 640, marginHorizontal: "auto" }}>
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.paper }, animation: "none" }} />
           </View>
         </View>

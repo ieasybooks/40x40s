@@ -2,7 +2,7 @@ import { hadithPath, type Book } from "@forties/library";
 import { router } from "expo-router";
 import { type ComponentRef, useCallback, useLayoutEffect, useRef, useState } from "react";
 import { Platform, ScrollView, View } from "react-native";
-import { usePalette } from "../../lib/session";
+import { usePalette, useSession } from "../../lib/session";
 import { motionEnabled } from "../../ui/motion";
 import type { ActionPanel } from "./Actions";
 import { Article } from "./Article";
@@ -17,6 +17,7 @@ type FlowProps = {
 };
 export function Flow({ book, open, index, select, register }: FlowProps) {
   const c = usePalette();
+  const { gutter } = useSession();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const offsets = useRef<number[]>([]);
   const [height, setHeight] = useState(0);
@@ -112,7 +113,7 @@ export function Flow({ book, open, index, select, register }: FlowProps) {
                 }
           }
           style={{
-            paddingHorizontal: 24,
+            paddingHorizontal: gutter + 4,
             minHeight: i === book.hadiths.length - 1 ? height : undefined,
             borderBottomColor: c.line,
             borderBottomWidth: 1,

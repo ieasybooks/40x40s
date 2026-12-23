@@ -18,6 +18,7 @@ type Session = {
   ready: boolean;
   wide: boolean;
   compact: boolean;
+  gutter: number;
   storageError: boolean;
   checking: boolean;
 };
@@ -56,6 +57,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [storageError, setError] = useState(false);
   const scheme = useColorScheme();
   const { width } = useWindowDimensions();
+  const compact = ready && width < 370;
   const dark = ready && (reader.theme === "system" ? scheme === "dark" : reader.theme === "dark");
   const persisted = useRef<Reader>(initialReader);
   useEffect(() => {
@@ -96,7 +98,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [reader, ready, storageError]);
   return (
     <Context.Provider
-      value={{ library, reader, setReader, ready, storageError, wide: ready && width >= 900, compact: ready && width < 370, checking }}
+      value={{ library, reader, setReader, ready, storageError, wide: ready && width >= 900, compact, gutter: compact ? 16 : 20, checking }}
     >
       <Palette.Provider value={dark ? night : day}>{children}</Palette.Provider>
     </Context.Provider>

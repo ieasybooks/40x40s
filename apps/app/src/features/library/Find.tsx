@@ -1,31 +1,34 @@
-import { fonts } from "@forties/design";
-import { bookPath, digits, findPassage, hadithPath, highlighted, searchIndex, type Result } from "@forties/library";
+import { bookPath, digits, findPassage, hadithPath, highlighted, normalize, searchIndex, type Result } from "@forties/library";
 import { router } from "expo-router";
-import { ChevronDown, Search, X } from "lucide-react-native";
-import { useDeferredValue, useMemo, useState } from "react";
-import { FlatList, Text, TextInput, View } from "react-native";
+import { ArrowUpRight, Bookmark, ChevronDown, Search } from "lucide-react-native";
+import { useDeferredValue, useId, useMemo, useState } from "react";
+import { FlatList, ScrollView, Text, View } from "react-native";
+import { SearchField } from "../../ui/SearchField";
 import { Sheet } from "../../ui/Sheet";
 import { usePalette, useSession } from "../../lib/session";
-import { IconButton, Option, row, spread, T, Tap } from "../../ui/common";
+import { icon, Option, row, spread, T, Tap } from "../../ui/common";
+import { Cover } from "../../ui/Binding";
 
-function Highlight({ text, query }: { text: string; query: string }) {
-  const c = usePalette();
-  if (!query) return text;
+function excerptTokens(text: string, query: string) {
+  if (!query) return [{ text, match: false }];
   const tokens = highlighted(text, query);
   const start = Math.max(0, tokens.findIndex((t) => t.match) - 8);
-  return (
-    <>
-      {start > 0 ? "… " : ""}
-      {tokens.slice(start, start + 72).map((token, i) =>
-        token.match ? (
-          <Text key={i} style={{ backgroundColor: c.match }}>
-            {token.text}
-          </Text>
-        ) : (
-          token.text
-        ),
-      )}
-    </>
+  const parts = tokens.slice(start, start + 72);
+  if (start) parts.unshift({ text: "… ", match: false });
+  if (start + 72 < tokens.length) parts.push({ text: "…", match: false });
+  return parts;
+}
+
+function Highlight({ parts }: { parts: ReturnType<typeof excerptTokens> }) {
+  const c = usePalette();
+  return parts.map((token, i) =>
+    token.match ? (
+      <Text key={i} style={{ backgroundColor: c.match, color: c.primary }}>
+        {token.text}
+      </Text>
+    ) : (
+      token.text
+    ),
   );
 }
 
@@ -33,29 +36,73 @@ function Hit({ result, query }: { result: Result; query: string }) {
   const { book, passage, excerpt } = result,
     c = usePalette();
   const label = passage ? `${book.title} · الحديث ${digits(passage.hadith.number)}` : book.title;
+  const id = useId();
+  const parts = excerptTokens(excerpt, query);
   return (
     <Tap
       label={label}
-      hint={excerpt.split(/\s+/).slice(0, 14).join(" ")}
+      hint={parts
+        .map((part) => part.text)
+        .join("")
+        .split(/\s+/)
+        .slice(0, 14)
+        .join(" ")}
+      describedBy={id}
       onPress={() => router.push(passage ? hadithPath(passage.hadith.id) : bookPath(book.id))}
-      style={{ gap: 4, paddingVertical: 16, borderBottomColor: c.line, borderBottomWidth: 1 }}
+      style={{ ...row, gap: 12, paddingVertical: 16, borderBottomColor: c.line, borderBottomWidth: 1 }}
     >
-      <T kind="small" tone="ink">
-        <Highlight text={label} query={query} />
-      </T>
-      <T kind="quote" numberOfLines={3}>
-        <Highlight text={excerpt} query={query} />
-      </T>
+      {!passage && <Cover id={book.id} />}
+      <View style={{ flex: 1, gap: 4 }}>
+        <T kind={passage ? "small" : "book"} tone={passage ? "ink" : "primary"}>
+          <Highlight parts={excerptTokens(label, query)} />
+        </T>
+        <T nativeID={id} kind={passage ? "quote" : "small"} tone={passage ? "primary" : "secondary"} numberOfLines={3}>
+          <Highlight parts={parts} />
+        </T>
+      </View>
     </Tap>
   );
 }
+
+function EmptyResults({ saved, clearScope }: { saved: boolean; clearScope?: () => void }) {
+  const c = usePalette();
+  const Icon = saved ? Bookmark : Search;
+  const title = saved
+    ? clearScope
+      ? "لا توجد محفوظات في هذا الكتاب"
+      : "لم تحفظ أي حديث بعد"
+    : clearScope
+      ? "لا توجد نتائج في هذا الكتاب"
+      : "لم نجد نتائج لهذا البحث";
+  const action = saved ? "إظهار كل المحفوظات" : "البحث في كل الكتب";
+  return (
+    <View style={{ alignItems: "center", gap: 8, paddingVertical: 48, paddingHorizontal: 16 }}>
+      <Icon {...icon} size={24} color={c.ink} />
+      <T accessibilityLiveRegion="polite" kind="title" style={{ textAlign: "center" }}>
+        {title}
+      </T>
+      {clearScope ? (
+        <Tap label={action} onPress={clearScope} style={{ justifyContent: "center", minHeight: 44, paddingHorizontal: 12 }}>
+          <T kind="action" tone="ink" style={{ textDecorationLine: "underline" }}>
+            {action}
+          </T>
+        </Tap>
+      ) : (
+        <T kind="action" tone="secondary" style={{ textAlign: "center", maxWidth: 256 }}>
+          {saved ? "اضغط على علامة الحفظ أسفل الحديث لتعود إليه هنا." : "جرّب كلمة من الحديث أو ابحث برقمه."}
+        </T>
+      )}
+    </View>
+  );
+}
+
 export function Find({ saved = false }: { saved?: boolean }) {
   const c = usePalette();
-  const { library, reader } = useSession();
+  const { library, reader, gutter } = useSession();
   const [input, setInput] = useState(""),
     [scope, setScope] = useState<number>(),
     [show, setShow] = useState(false);
-  const query = useDeferredValue(input.trim());
+  const query = useDeferredValue(normalize(input));
   const search = useMemo(() => (saved ? undefined : searchIndex(library)), [library, saved]);
   const hits = useMemo(
     () =>
@@ -67,59 +114,33 @@ export function Find({ saved = false }: { saved?: boolean }) {
           }),
     [query, scope, search, library, reader.bookmarks],
   );
-  const empty = saved
-    ? scope
-      ? "لا توجد محفوظات في هذا الكتاب"
-      : "اضغط على علامة الحفظ أسفل الحديث ليظهر هنا"
-    : "لم نجد نتائج لهذا البحث";
   return (
-    <View style={{ flex: 1, paddingHorizontal: 20 }}>
-      {!saved && (
-        <View style={{ ...row, backgroundColor: c.wash, borderRadius: 8, paddingStart: 12, gap: 8, minHeight: 48 }}>
-          <Search size={18} color={c.muted} strokeWidth={1.6} />
-          <TextInput
-            value={input}
-            onChangeText={setInput}
-            accessibilityLabel="البحث في الكتب والأحاديث"
-            placeholder="البحث في الكتب والأحاديث"
-            placeholderTextColor={c.muted}
-            returnKeyType="search"
-            autoCorrect={false}
-            style={{
-              textAlign: "right",
-              writingDirection: "rtl",
-              fontFamily: fonts.ui,
-              color: c.primary,
-              fontSize: 16,
-              flex: 1,
-              paddingVertical: 8,
-            }}
-          />
-          {!!input && <IconButton icon={X} label="مسح البحث" onPress={() => setInput("")} />}
+    <View style={{ flex: 1, paddingHorizontal: gutter }}>
+      {!saved && <SearchField label="البحث في الكتب والأحاديث" value={input} onChange={setInput} />}
+      {(!saved || !!scope || hits.length > 0) && (
+        <View style={{ ...spread, minHeight: 48 }}>
+          <Tap label="تحديد الكتاب" onPress={() => setShow(true)} style={{ ...row, flexShrink: 1, gap: 4, minHeight: 44 }}>
+            <T kind="small" tone="ink" style={{ flexShrink: 1 }}>
+              {library.books.find((b) => b.id === scope)?.title ?? "كل الكتب"}
+            </T>
+            <ChevronDown {...icon} color={c.ink} />
+          </Tap>
+          {hits.length > 0 && (
+            <T kind="small" tone="muted" accessibilityLiveRegion="polite">
+              {saved ? "المحفوظات" : "النتائج"} · {digits(hits.length)}
+            </T>
+          )}
         </View>
       )}
-      <View style={{ ...spread, minHeight: 48 }}>
-        <Tap label="تحديد الكتاب" onPress={() => setShow(true)} style={{ ...row, flexShrink: 1, gap: 4, minHeight: 44 }}>
-          <T kind="small" tone="ink" style={{ flexShrink: 1 }}>
-            {library.books.find((b) => b.id === scope)?.title ?? "كل الكتب"}
-          </T>
-          <ChevronDown size={18} color={c.ink} strokeWidth={1.6} />
-        </Tap>
-        {(!!query || saved) && (
-          <T kind="small" tone="muted" accessibilityLiveRegion="polite">
-            {saved ? "المحفوظات" : "النتائج"} · {digits(hits.length)}
-          </T>
-        )}
-      </View>
       {!saved && !query ? (
-        <View style={{ marginTop: 12 }}>
-          <T kind="small" tone="muted">
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: 12 }}>
+          <T kind="small" tone="muted" accessibilityRole="header">
             اقتراحات البحث
           </T>
           {["طلب العلم", "حسن الخلق", "الصدقة", "النية"].map((term) => (
-            <Option label={term} key={term} onPress={() => setInput(term)} icon={Search} />
+            <Option label={term} key={term} onPress={() => setInput(term)} icon={ArrowUpRight} />
           ))}
-        </View>
+        </ScrollView>
       ) : (
         <FlatList
           key={(scope ?? "all") + ":" + query}
@@ -128,11 +149,7 @@ export function Find({ saved = false }: { saved?: boolean }) {
           testID="results"
           keyExtractor={(r) => (r.passage ? "h" + r.passage.hadith.id : "b" + r.book.id)}
           renderItem={({ item }) => <Hit result={item} query={query} />}
-          ListEmptyComponent={
-            <T style={{ marginTop: 20 }} tone="secondary">
-              {empty}
-            </T>
-          }
+          ListEmptyComponent={<EmptyResults saved={saved} clearScope={scope ? () => setScope(undefined) : undefined} />}
         />
       )}
       {show && (

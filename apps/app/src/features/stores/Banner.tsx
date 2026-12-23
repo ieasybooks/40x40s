@@ -1,29 +1,22 @@
-import { day, night } from "@forties/design";
 import { bannerScript } from "./links";
 
-const palette = (c: typeof day) =>
-  `--paper:${c.paper};--panel:${c.panel};--ink:${c.ink};--text:${c.primary};--muted:${c.muted};--line:${c.line};`;
-
 export const bannerStyles = `
-  :root { ${palette(day)} }
-  @media (prefers-color-scheme: dark) { html:not([data-theme="day"]) { ${palette(night)} } }
-  html[data-theme="night"] { ${palette(night)} }
-  #app-banner { display: none; }
+  #app-banner { display: none; font: 14px/1.55 Readex, system-ui, sans-serif; }
   html[data-app-banner] #app-banner {
     box-sizing: border-box; position: fixed; inset: 0 0 auto; height: 60px; z-index: 10;
-    display: flex; align-items: center; gap: 10px; padding-inline: 4px 16px;
+    display: flex; align-items: center; gap: 8px; padding-inline: 4px 16px;
     background: var(--panel); border-bottom: 1px solid var(--line); color: var(--text);
-    font: 14px/1.55 Readex, system-ui, sans-serif;
   }
   html[data-app-banner] #root { margin-top: 60px; height: calc(100% - 60px); height: calc(100dvh - 60px); }
   #app-banner button {
     flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: 0;
     padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer;
   }
-  #app-banner img { flex: none; width: 38px; height: 38px; border-radius: 9px; }
+  #app-banner:lang(en) { font-family: system-ui, sans-serif; }
+  #app-banner img { flex: none; width: 40px; height: 40px; border-radius: 8px; }
   #app-banner span { flex: 1; min-width: 0; text-wrap: balance; }
   #app-banner a {
-    flex: none; padding: 8px 18px; border-radius: 20px;
+    flex: none; display: grid; place-items: center; min-height: 44px; padding-inline: 16px; border-radius: 8px;
     background: var(--ink); color: var(--paper); text-decoration: none;
   }
   @media (max-width: 360px) { html[data-app-banner] #app-banner { font-size:13px; gap:6px; } }
@@ -40,14 +33,14 @@ export function AppBanner() {
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth={1.8}
+            strokeWidth={1.6}
             strokeLinecap="round"
             aria-hidden="true"
           >
             <path d="M18 6 6 18M6 6l12 12" />
           </svg>
         </button>
-        <img alt="" width={38} height={38} />
+        <img alt="" width={40} height={40} />
         <span />
         <a href="/app" />
       </aside>
@@ -62,21 +55,36 @@ export const storeStyles = `
     font: 16px/1.8 Readex, system-ui, sans-serif;
   }
   #stores:lang(en) { font-family: system-ui, sans-serif; }
-  #stores nav { display: flex; justify-content: space-between; padding: 16px 24px; border-bottom: 1px solid var(--line); }
-  #stores a { color: var(--ink); text-underline-offset: 3px; }
-  #stores section { display: grid; justify-items: center; text-align: center; gap: 16px; max-width: 490px; margin: auto; padding: clamp(24px,6vh,72px) 24px; }
-  #stores section > img { border-radius: 18px; }
+  #stores nav { display: flex; justify-content: space-between; padding: 8px 20px; border-bottom: 1px solid var(--line); }
+  #stores a { color: var(--ink); }
+  #stores nav a { display: grid; align-items: center; min-height: 44px; }
+  #stores a:lang(ar) { font-family: Readex, system-ui, sans-serif; }
+  #stores a:lang(en) { font-family: system-ui, sans-serif; }
+  #stores section { max-width: 480px; margin: auto; padding: clamp(32px,10vh,112px) 24px; }
+  #stores .listing { display: grid; justify-items: center; text-align: center; gap: 16px; }
+  #stores .listing > img { border-radius: 18px; }
   #stores h1 { color: var(--ink); font: 32px/1.3 Naskh,serif; }
   #stores:lang(en) h1 { font: 600 26px/1.4 system-ui,sans-serif; }
   #stores p, #stores h1 { margin: 0; text-wrap: balance; }
   #stores .badges { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-block: 8px; }
   #stores img { display: block; }
-  #stores .scan { display: flex; align-items: center; text-align: start; gap: 20px; padding: 16px; border-top: 1px solid var(--line); color: var(--muted); }
+  #stores .scan { display: none; }
   #stores .scan img { border-radius: 8px; }
   #stores .installed {
-    padding: 8px 20px; border-radius: 24px; background: var(--ink); color: var(--paper); text-decoration: none;
+    padding: 8px 20px; border-radius: 8px; background: var(--ink); color: var(--paper); text-decoration: none;
   }
   html:not([data-open-installed]) #stores .installed,
-  html[data-open-installed] #stores :is(.badges, .scan) { display: none; }
-  @media (max-width: 899px) { #stores .scan { display: none; } }
+  html[data-open-installed] #stores .badges { display: none; }
+  @media (min-width: 900px) {
+    html:not([data-open-installed]) #stores section {
+      display: grid; grid-template-columns: 1fr 268px; gap: 48px; align-items: center; max-width: 816px;
+      padding-block: clamp(32px, calc(44vh - 180px), 260px) 48px;
+    }
+    html:not([data-open-installed]) #stores .listing { justify-items: start; text-align: start; }
+    #stores .badges { justify-content: start; }
+    html:not([data-open-installed]) #stores .scan {
+      display: grid; justify-items: center; text-align: center; gap: 12px; padding-inline-start: 48px;
+      border-inline-start: 1px solid var(--line); color: var(--muted); font-size: 14px;
+    }
+  }
 `;

@@ -6,10 +6,10 @@ import { ScrollView, View } from "react-native";
 import { Sheet } from "../../ui/Sheet";
 import { usePalette, useSession } from "../../lib/session";
 import { Cover, Rosette } from "../../ui/Binding";
-import { Option, row, spread, T, Tap } from "../../ui/common";
+import { icon, Option, row, spread, T, Tap } from "../../ui/common";
 
 function Resume({ book, started }: { book: Book; started: boolean }) {
-  const { reader, compact } = useSession(),
+  const { reader, compact, gutter } = useSession(),
     c = usePalette();
   const i = readingIndex(reader, book),
     h = book.hadiths[i]!;
@@ -18,6 +18,7 @@ function Resume({ book, started }: { book: Book; started: boolean }) {
   return (
     <Tap
       label={label + " في " + book.title}
+      part="resume"
       onPress={() => router.push(bookPath(book.id))}
       style={{ backgroundColor: c.green, overflow: "hidden", minHeight: 136, borderRadius: 16, justifyContent: "center" }}
     >
@@ -27,12 +28,12 @@ function Resume({ book, started }: { book: Book; started: boolean }) {
       >
         <Rosette size={compact ? 168 : 208} />
       </View>
-      <View style={{ width: "68%", gap: 4, paddingStart: 20, paddingVertical: 16 }}>
+      <View style={{ width: "68%", gap: 4, paddingStart: gutter, paddingVertical: 16 }}>
         <View style={{ ...row, gap: 8 }}>
           <T kind="small" tone="foil">
             {label}
           </T>
-          <ArrowLeft size={18} color={c.foil} strokeWidth={1.6} />
+          <ArrowLeft {...icon} color={c.foil} />
         </View>
         <T kind="heading" tone="onGreen" style={book.title.length > 20 ? { fontSize: 22, lineHeight: 32 } : undefined}>
           {book.title}
@@ -62,7 +63,7 @@ function Resume({ book, started }: { book: Book; started: boolean }) {
 }
 
 export function Books() {
-  const { library, reader, compact } = useSession();
+  const { library, reader, compact, gutter } = useSession();
   const c = usePalette();
 
   const [topic, setTopic] = useState<string>(),
@@ -71,7 +72,7 @@ export function Books() {
   const books = library.books.filter((b) => !topic || b.topics.includes(topic));
   const last = library.books.find((b) => b.id === reader.lastBook);
   return (
-    <ScrollView testID="books" contentContainerStyle={{ paddingHorizontal: compact ? 16 : 20, paddingBottom: 16 }}>
+    <ScrollView testID="books" contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: 16 }}>
       {!topic && <Resume book={last ?? books[0]!} started={!!last} />}
       <View style={{ ...spread, minHeight: 56, paddingTop: 12 }}>
         <View style={{ ...row, gap: 8 }}>
@@ -86,7 +87,7 @@ export function Books() {
           <T kind="small" tone={topic ? "ink" : "secondary"}>
             {topic ?? "كل التصنيفات"}
           </T>
-          <ChevronDown color={c.secondary} size={18} strokeWidth={1.6} />
+          <ChevronDown {...icon} color={topic ? c.ink : c.secondary} />
         </Tap>
       </View>
       {books.map((b, i) => (

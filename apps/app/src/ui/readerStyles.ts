@@ -1,15 +1,31 @@
+import { day, night } from "@forties/design";
+
+const palette = (c: typeof day) =>
+  `--paper:${c.paper};--panel:${c.panel};--ink:${c.ink};--text:${c.primary};--muted:${c.muted};--line:${c.line};`;
+
+export const easeOut = "cubic-bezier(0.22, 1, 0.36, 1)";
 export const readerStyles = `
 :root {
-  --ease: cubic-bezier(0.22, 0.68, 0.32, 1);
+  ${palette(day)}
+  --ease: ${easeOut};
 }
+@media (prefers-color-scheme: dark) { html:not([data-theme="day"]) { ${palette(night)} } }
+html[data-theme="night"] { ${palette(night)} }
 [data-part="grip"] { touch-action: none; user-select: none; cursor: grab; }
 [data-part="grip"]:active { cursor: grabbing; }
+[data-part="search"] input, [data-part="heading"][tabindex="-1"] { outline: none; }
+a { text-underline-offset: 3px; unicode-bidi: isolate; }
+a[href^="mailto:"] { direction: ltr; }
 button:focus-visible,
 [role="button"]:focus-visible,
+textarea:focus-visible,
 a:focus-visible {
-  outline: 2px solid #9b844b;
+  outline: 2px solid var(--ink);
   outline-offset: -2px;
 }
+a:focus-visible { outline-offset: 2px; }
+[data-part="resume"]:focus-visible { outline-color: ${day.onGreen}; outline-offset: -4px; }
+[data-part="send"]:focus-visible { outline-color: var(--paper); outline-offset: -4px; }
 @media (hover: hover) and (pointer: fine) {
   [role="button"]:not([aria-disabled="true"], [aria-hidden="true"])::after {
     content: "";

@@ -1,11 +1,11 @@
 import type { ActionPanel } from "./Actions";
 import { fonts } from "@forties/design";
 import { digits, headings, toggleBookmark, type Hadith } from "@forties/library";
-import { Bookmark, Ellipsis, Share2 } from "lucide-react-native";
+import { Bookmark, ChevronDown, ChevronUp, Ellipsis, Share2 } from "lucide-react-native";
 import { useState } from "react";
 import { View } from "react-native";
 import { usePalette, useSession } from "../../lib/session";
-import { IconButton, row, spread, T, Tap } from "../../ui/common";
+import { icon, IconButton, readingSize, row, spread, T, Tap } from "../../ui/common";
 
 type ArticleProps = { open: (action: ActionPanel) => void; hadith: Hadith; focus?: () => void; showChapter?: boolean };
 export function Article({ open, hadith: h, focus, showChapter = true }: ArticleProps) {
@@ -16,9 +16,12 @@ export function Article({ open, hadith: h, focus, showChapter = true }: ArticleP
   const saved = reader.bookmarks.includes(h.id);
   const suffix = focus ? " " + digits(h.number) : "";
   const saveLabel = saved ? (focus ? "إزالة الحديث" + suffix + " من المحفوظات" : "إزالة من المحفوظات") : "حفظ الحديث" + suffix;
-  const boost = (reader.size - 1) * 3;
-  const text = (size: number) => ({ fontSize: size + boost, lineHeight: Math.ceil((size + boost) * 1.8) });
+  const text = (base?: number) => {
+    const fontSize = readingSize(reader.size, base);
+    return { fontSize, lineHeight: Math.ceil(fontSize * 1.8) };
+  };
   const collapsible = reader.collapseChains && h.sanad && h.sanad.length > 100;
+  const Chevron = expanded ? ChevronUp : ChevronDown;
   const ornament = (
     <View style={{ width: 40, height: 1, backgroundColor: c.rule, justifyContent: "center" }}>
       <View style={{ alignSelf: "flex-end", backgroundColor: c.rule, width: 4, height: 4, transform: [{ rotate: "45deg" }] }} />
@@ -55,12 +58,14 @@ export function Article({ open, hadith: h, focus, showChapter = true }: ArticleP
       {collapsible && (
         <Tap
           label={(expanded ? "طيّ السند" : "عرض السند") + (focus ? " للحديث" + suffix : "")}
+          expanded={expanded}
           onPress={() => expand(!expanded)}
-          style={{ minHeight: 44, justifyContent: "center" }}
+          style={{ ...row, gap: 4, minHeight: 44, alignSelf: "flex-start" }}
         >
           <T kind="action" tone="ink">
             {expanded ? "طيّ السند" : "عرض السند"}
           </T>
+          <Chevron {...icon} color={c.ink} />
         </Tap>
       )}
       {h.sanad && (!collapsible || expanded) && (
@@ -68,7 +73,7 @@ export function Article({ open, hadith: h, focus, showChapter = true }: ArticleP
           {h.sanad}
         </T>
       )}
-      <T selectable testID={"matn-" + h.id} kind="quote" style={text(26)}>
+      <T selectable testID={"matn-" + h.id} kind="quote" style={text()}>
         {h.matn}
       </T>
       {h.takhreej && (

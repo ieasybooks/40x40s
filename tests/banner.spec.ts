@@ -70,6 +70,15 @@ test.describe("the mobile app banner", () => {
     expect((await page.locator("#root").boundingBox())!.y).toBe(0);
   });
 
+  test("returning to the library from a missing link restores the mobile banner", async ({ page }) => {
+    await page.route("**/missing", (route) => route.fulfill({ status: 404, path: "apps/app/dist/404.html" }));
+    await page.goto("/missing");
+    await page.locator("body[data-ready]").waitFor();
+    await expect(page.locator("#app-banner")).toHaveCount(0);
+    await page.getByRole("link", { name: "العودة إلى المكتبة" }).click();
+    await expect(page.locator("#app-banner a")).toHaveAttribute("href", intent(""));
+  });
+
   test("the shareable app address redirects Android to the official package", async ({ page }) => {
     const requested = page.waitForRequest(googlePlay);
     await page.route("https://play.google.com/**", (route) => route.fulfill({ contentType: "text/html", body: "<title>Play</title>" }));

@@ -2,18 +2,24 @@ import { brand, fonts } from "@forties/design";
 import { digits, SITE } from "@forties/library";
 import Constants from "expo-constants";
 import { Link, router } from "expo-router";
-import { ChevronLeft, ChevronRight } from "lucide-react-native";
+import { ChevronLeft, ChevronRight, Info as InfoIcon, LifeBuoy, ScrollText, ShieldCheck } from "lucide-react-native";
 import { Platform, Pressable, ScrollView, View, type TextStyle } from "react-native";
 import { usePalette, useSession } from "../lib/session";
 import { External } from "../ui/External";
 import type { Dismiss } from "../ui/Sheet";
-import { Option, row, T } from "../ui/common";
+import { icon, Option, row, T } from "../ui/common";
 import { pageNames, pagePath, pages, runs, type Language, type PageName } from "./infoContent";
 import { appPath } from "./stores/links";
 
+const pageIcons = { about: InfoIcon, support: LifeBuoy, privacy: ShieldCheck, terms: ScrollText };
 export function InfoLinks({ dismiss }: { dismiss: Dismiss }) {
   return pageNames.map((page) => (
-    <Option key={page} label={pages[page].ar.title} onPress={() => dismiss(() => router.push(pagePath(page, "ar")))} />
+    <Option
+      key={page}
+      icon={pageIcons[page]}
+      label={pages[page].ar.title}
+      onPress={() => dismiss(() => router.push(pagePath(page, "ar")))}
+    />
   ));
 }
 
@@ -57,6 +63,7 @@ function AboutNote({ lang }: { lang: Language }) {
 
 export function Info({ page, lang = "ar" }: { page: PageName; lang?: Language }) {
   const c = usePalette();
+  const { gutter } = useSession();
   const { title, lead, updated, sections } = pages[page][lang];
   const en = lang === "en";
   const dir = en ? "ltr" : "rtl";
@@ -92,7 +99,7 @@ export function Info({ page, lang = "ar" }: { page: PageName; lang?: Language })
             accessibilityLabel={en ? "Back" : "رجوع"}
             style={{ width: 44, height: 44, justifyContent: "center", alignItems: "center" }}
           >
-            <Arrow size={20} strokeWidth={1.6} color={c.secondary} />
+            <Arrow {...icon} color={c.secondary} />
           </Pressable>
         </Link>
         <T accessibilityRole="header" aria-level={1} kind="title" style={[heading, { flex: 1 }]}>
@@ -107,7 +114,16 @@ export function Info({ page, lang = "ar" }: { page: PageName; lang?: Language })
           {en ? "العربية" : "English"}
         </Link>
       </View>
-      <ScrollView contentContainerStyle={{ alignSelf: "center", width: "100%", maxWidth: 680, padding: 24, gap: 24 }}>
+      <ScrollView
+        contentContainerStyle={{
+          alignSelf: "center",
+          width: "100%",
+          maxWidth: 680,
+          paddingHorizontal: gutter + 4,
+          paddingVertical: 24,
+          gap: 24,
+        }}
+      >
         <View style={{ gap: 8 }}>
           <Paragraph text={lead} lang={lang} />
           {updated && (
