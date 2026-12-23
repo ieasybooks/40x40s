@@ -1,6 +1,6 @@
 {
   "name": "40x40s",
-  "stores": ["appStore", "googlePlay"],
+  "stores": ["appStore", "googlePlay", "appGallery"],
   "languages": {
     "ar": {
       "appStore": "ar-SA",
@@ -18,6 +18,9 @@
     "marketingUrl": "https://40x40s.com/",
     "privacyUrl": "https://40x40s.com/privacy",
     "copyrightHolder": "الكتب المُيسّرة"
+  },
+  "appGallery": {
+    "appId": "120427099"
   },
   "audit": {
     "appStore": {

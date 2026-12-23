@@ -87,7 +87,7 @@ async function artwork() {
 
 try {
   await artwork();
-  await screens("iphone", 440, 956, 3);
+  await screens("iphone", 402, 874, 3);
   await screens("ipad", 1032, 1376, 2);
   await screens("phone", 432, 768, 2.5);
 } finally {
