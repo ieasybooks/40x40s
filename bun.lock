@@ -7,6 +7,7 @@
       "devDependencies": {
         "@forties/design": "workspace:*",
         "@forties/library": "workspace:*",
+        "@ieasybooks/release": "github:ieasybooks/release#c361cc1146ffe9349e3b6e592c5bfa0260499bf6",
         "@playwright/test": "1.65.1",
         "@types/bun": "1.4.4",
         "prettier": "3.10.1",
@@ -43,15 +44,18 @@
         "react-native-web": "^0.21.4",
       },
       "devDependencies": {
+        "@ieasybooks/release": "github:ieasybooks/release#c361cc1146ffe9349e3b6e592c5bfa0260499bf6",
         "@types/react": "~19.3.0",
         "typescript": "^7.0.2",
       },
     },
     "packages/design": {
       "name": "@forties/design",
+      "version": "1.0.0",
     },
     "packages/library": {
       "name": "@forties/library",
+      "version": "1.0.0",
       "dependencies": {
         "zod": "4.6.7",
       },
@@ -353,6 +357,8 @@
     "@forties/design": ["@forties/design@workspace:packages/design"],
 
     "@forties/library": ["@forties/library@workspace:packages/library"],
+
+    "@ieasybooks/release": ["@ieasybooks/release@github:ieasybooks/release#c361cc1", { "bin": { "ieasybooks-release": "./bin/ieasybooks-release.ts" } }, "ieasybooks-release-c361cc1", "sha512-8o9JqsyMPWONu2snFh2B4ojhtgKkqUo5+M8nH6NtKsjSmR/ivsWIM39PdXTYwtd+Utdbwkt1Q5zwyV+5AKkjbw=="],
 
     "@img/colour": ["@img/colour@1.1.0", "", {}, "sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ=="],
 

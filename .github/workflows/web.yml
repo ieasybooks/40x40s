@@ -1,0 +1,126 @@
+name: Release web
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      sha:
+        description: The commit of main to deploy, whose checks passed
+        type: string
+        required: false
+      access-check:
+        description: Only check the vault gives this workflow the 40x40s deploy token and refuses it other secrets
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    name: Web
+    if: ${{ !inputs.access-check }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: forties-web-production
+      queue: max
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+      statuses: read
+    env:
+      EXPO_NO_TELEMETRY: "1"
+      ANDROID_CERT_SHA256: ${{ vars.ANDROID_CERT_SHA256 }}
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - name: Pick the commit
+        id: commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CALLED_SHA: ${{ inputs.sha }}
+        run: |
+          if [ -n "$CALLED_SHA" ]; then
+            if ! [[ $CALLED_SHA =~ ^[0-9a-f]{40}$ ]]; then
+              echo "::error::release-please.yml passed $CALLED_SHA, which isn't a full commit SHA."
+              exit 1
+            fi
+            sha=$CALLED_SHA
+          else
+            if [ "$GITHUB_REF" != refs/heads/main ]; then
+              echo "::error::Release web deploys main; run it on main."
+              exit 1
+            fi
+            sha=$GITHUB_SHA
+            state=$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha/status" \
+              --jq '[.statuses[] | select(.context == "Checks")][0].state // "missing"')
+            if [ "$state" != success ]; then
+              echo "::error::Main's newest commit, $sha, has no passing Checks status ($state). Wait for release-please.yml's checks on it, or re-run them."
+              exit 1
+            fi
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "Deploying $sha to 40x40s.com, unless a newer commit is live."
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.commit.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
+
+      - uses: ieasybooks/vault@1bce5652d3d2461b0c6d590c3358d8c877fe61c8 # v1.1.0
+        with:
+          secrets: FORTIES_WEB_DEPLOY_TOKEN=CLOUDFLARE_API_TOKEN
+      # A queued run can start after a newer commit has already shipped.
+      - name: Compare with the live commit
+        id: order
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.commit.outputs.sha }}
+        run: bun scripts/deploy-order.ts "$SHA"
+
+      - name: Protect existing links and the live content revision
+        if: steps.order.outputs.action != 'skip'
+        run: bun scripts/check-release.ts
+      - name: Build the release
+        if: steps.order.outputs.action != 'skip'
+        run: bun run web:build
+      - name: Deploy 40x40s.com
+        if: steps.order.outputs.action == 'deploy'
+        env:
+          SHA: ${{ steps.commit.outputs.sha }}
+        run: bun run wrangler deploy --config apps/app/wrangler.jsonc --message "$SHA" --tag "${SHA:0:12}"
+      - name: Check 40x40s.com serves it
+        if: steps.order.outputs.action != 'skip'
+        run: bun run web:verify
+
+  access-check:
+    name: Vault access check
+    if: ${{ inputs.access-check }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: forties-web-access-check
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: ieasybooks/vault@1bce5652d3d2461b0c6d590c3358d8c877fe61c8 # v1.1.0
+        with:
+          expect-refused: |
+            SHAWARED_WEB_DEPLOY_TOKEN
+            MOFIED_WEB_DEPLOY_TOKEN
+            MOFIED_ANDROID_KEYSTORE
+            ANDROID_UPLOAD_KEYSTORE
+            APPLE_DISTRIBUTION_CERTIFICATE_PASSWORD
+            SHAWARED_AUDIO_SECRET_ACCESS_KEY
+          secrets: FORTIES_WEB_DEPLOY_TOKEN=DEPLOY_TOKEN
+      - name: The vault serves the 40x40s deploy token here
+        run: test -n "$DEPLOY_TOKEN" && echo "The vault served FORTIES_WEB_DEPLOY_TOKEN."

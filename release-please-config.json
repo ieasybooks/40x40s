@@ -1,0 +1,20 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/v17.11.2/schemas/config.json",
+  "release-type": "node",
+  "include-v-in-tag": true,
+  "bump-minor-pre-major": true,
+  "bootstrap-sha": "f7d34e3919826b06691f3496f22ffa72b8ad52ac",
+  "plugins": ["node-workspace"],
+  "packages": {
+    "apps/app": {
+      "package-name": "",
+      "include-component-in-tag": false
+    },
+    "packages/design": {
+      "component": "design"
+    },
+    "packages/library": {
+      "component": "library"
+    }
+  }
+}

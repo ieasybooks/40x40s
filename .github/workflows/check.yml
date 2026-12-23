@@ -1,10 +1,20 @@
 name: Check
+
 on:
-  push:
-    branches: [main]
   pull_request:
+  workflow_call:
+    inputs:
+      sha:
+        description: The commit to check
+        type: string
+        required: true
+
 permissions:
   contents: read
+
+concurrency:
+  group: check-${{ github.event_name == 'pull_request' && github.ref || format('{0}-{1}', github.run_id, inputs.sha) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   app:
@@ -17,6 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          ref: ${{ inputs.sha }}
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
@@ -31,6 +42,9 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
+          if [[ "$GITHUB_EVENT_NAME" != pull_request && "$(git rev-parse HEAD)" != "$GITHUB_SHA" ]]; then
+            BASE=$(git rev-parse HEAD^)
+          fi
           if [[ "$BASE" =~ ^[0-9a-f]{40}$ && "$BASE" != 0000000000000000000000000000000000000000 ]]; then
             bun scripts/check-release.ts "$BASE"
           fi
@@ -39,3 +53,18 @@ jobs:
       - run: bun run playwright install --with-deps chromium
       - run: bun run test:e2e
       - run: bun run native:export
+
+  fastlane:
+    name: Fastlane
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.sha }}
+          persist-credentials: false
+      - uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1.338.0
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+      - run: bundle exec fastlane lanes

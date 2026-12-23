@@ -1,0 +1,253 @@
+name: Release please
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      access-check:
+        description: Check Vault permissions without releasing
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  # Tags created with GITHUB_TOKEN start no workflows. Call each release job here.
+  release-please:
+    name: Release please
+    if: github.ref == 'refs/heads/main' && !inputs.access-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: release-please
+      queue: max
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      apps: ${{ steps.release.outputs['apps/app--release_created'] }}
+      apps-tag: ${{ steps.release.outputs['apps/app--tag_name'] }}
+      apps-sha: ${{ steps.apps.outputs.sha }}
+      apps-apart: ${{ steps.apps.outputs.apart }}
+    steps:
+      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        id: release
+      # A retry can tag a previous merge. Check and build that commit independently.
+      - name: Pick the apps' commit
+        id: apps
+        if: steps.release.outputs['apps/app--release_created'] == 'true'
+        env:
+          APPS_SHA: ${{ steps.release.outputs['apps/app--sha'] }}
+        run: |
+          if ! [[ $APPS_SHA =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::release-please tagged the apps without a full commit SHA ($APPS_SHA)."
+            exit 1
+          fi
+          echo "sha=$APPS_SHA" >> "$GITHUB_OUTPUT"
+          if [ "$APPS_SHA" = "$GITHUB_SHA" ]; then
+            echo "apart=false" >> "$GITHUB_OUTPUT"
+            echo "The apps release from the pushed commit, $APPS_SHA."
+          else
+            echo "apart=true" >> "$GITHUB_OUTPUT"
+            echo "The apps release from $APPS_SHA, which release-please tagged; the site deploys the pushed $GITHUB_SHA."
+          fi
+
+  # Refresh the lockfile for the pending versions and report the release notes check on the PR.
+  release-pr:
+    name: Release pull request
+    needs: release-please
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: release-please-pr
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: read
+      statuses: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Find the release pull request
+        id: pr
+        run: |
+          gh pr list --repo "$GITHUB_REPOSITORY" --state open --label "autorelease: pending" \
+            --json number,headRefName,isCrossRepository,author --jq '[.[] | select(
+              .isCrossRepository == false and (.headRefName | startswith("release-please--")) and
+              (.author.login == "app/github-actions" or .author.login == "github-actions[bot]")
+            )][0] // empty | "number=\(.number)\nbranch=\(.headRefName)"' >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.pr.outputs.number
+        with:
+          ref: ${{ steps.pr.outputs.branch }}
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        if: steps.pr.outputs.number
+        with:
+          bun-version: 1.4.4
+      - name: Update bun.lock
+        if: steps.pr.outputs.number
+        env:
+          BRANCH: ${{ steps.pr.outputs.branch }}
+        run: |
+          bun install --lockfile-only --ignore-scripts
+          if git diff --quiet -- bun.lock; then
+            echo "bun.lock already has the release's versions."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit --quiet -m "chore: update bun.lock to the release's versions" -- bun.lock
+            git push --quiet origin "HEAD:$BRANCH"
+          fi
+      - name: Install the release tool
+        if: steps.pr.outputs.number
+        run: bun install --frozen-lockfile --ignore-scripts
+      - name: Check the apps can be released
+        if: steps.pr.outputs.number
+        run: |
+          head=$(git rev-parse HEAD)
+          git fetch --quiet --depth=1 origin "$GITHUB_SHA"
+          git checkout --quiet "$GITHUB_SHA"
+          released=$(jq -r .version apps/app/package.json)
+          git checkout --quiet "$head" -- apps/app/package.json
+          version=$(jq -r .version apps/app/package.json)
+          if [ "$version" = "$released" ]; then
+            state=success
+            description="This release leaves the apps at $version."
+            echo "$description" > check.log
+          elif ./node_modules/.bin/ieasybooks-release store check --app apps/app > check.log 2>&1; then
+            state=success
+            description=$(tail -1 check.log)
+          else
+            state=failure
+            description=$(sed -n 2p check.log | sed 's/^ *- //')
+          fi
+          cat check.log
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$head" \
+            -f state="$state" -f context="Release check" \
+            -f description="${description:0:140}" \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null
+
+  check:
+    name: Check
+    if: github.ref == 'refs/heads/main' && !inputs.access-check
+    permissions:
+      contents: read
+    uses: ./.github/workflows/check.yml
+    with:
+      sha: ${{ github.sha }}
+
+  apps-check:
+    name: Check the apps' commit
+    needs: release-please
+    if: needs.release-please.outputs.apps-apart == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/check.yml
+    with:
+      sha: ${{ needs.release-please.outputs.apps-sha }}
+
+  checks-status:
+    name: Mark the commits' checks
+    needs: [release-please, check, apps-check]
+    if: ${{ always() && needs.check.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      statuses: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ needs.check.result }}
+          APPS_APART: ${{ needs.release-please.outputs.apps-apart }}
+          APPS_SHA: ${{ needs.release-please.outputs.apps-sha }}
+          APPS_RESULT: ${{ needs.apps-check.result }}
+        run: |
+          mark() {
+            case $2 in
+              success) state=success description="Every check passed on main." ;;
+              failure) state=failure description="A check failed on main." ;;
+              *) state=error description="Main's checks didn't finish ($2)." ;;
+            esac
+            gh api "repos/$GITHUB_REPOSITORY/statuses/$1" \
+              -f state="$state" -f context=Checks \
+              -f description="$description" \
+              -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null
+            echo "Marked $1: $description"
+          }
+          mark "$GITHUB_SHA" "$RESULT"
+          if [ "$APPS_APART" = true ]; then
+            mark "$APPS_SHA" "$APPS_RESULT"
+          fi
+      - name: Note that nothing ships
+        if: github.actor != 'AliOsm'
+        env:
+          ACTOR: ${{ github.actor }}
+          RESULT: ${{ needs.check.result }}
+          APPS: ${{ needs.release-please.outputs.apps }}
+          APPS_APART: ${{ needs.release-please.outputs.apps-apart }}
+          APPS_RESULT: ${{ needs.apps-check.result }}
+          TAG: ${{ needs.release-please.outputs.apps-tag }}
+        run: |
+          if [ "$RESULT" = success ]; then
+            echo "::notice::$ACTOR started this run, so it doesn't deploy $GITHUB_SHA: the vault serves the deploy token only in runs AliOsm started. AliOsm can run Release web on main to deploy main's newest commit."
+          fi
+          apps_result=$RESULT
+          if [ "$APPS_APART" = true ]; then
+            apps_result=$APPS_RESULT
+          fi
+          if [ "$APPS" = true ] && [ "$apps_result" = success ]; then
+            echo "::notice::$ACTOR started this run, so it doesn't release the apps' $TAG: AliOsm can run Release apps on $TAG with dry-run unticked."
+          fi
+
+  web:
+    name: Release web
+    needs: check
+    if: github.actor == 'AliOsm'
+    permissions:
+      contents: read
+      id-token: write
+      statuses: read
+    uses: ./.github/workflows/web.yml
+    with:
+      sha: ${{ github.sha }}
+
+  apps:
+    name: Release apps
+    needs: [release-please, check, apps-check]
+    if: >-
+      ${{ !cancelled() && github.actor == 'AliOsm' && needs.release-please.outputs.apps == 'true' &&
+      ((needs.release-please.outputs.apps-apart == 'true' && needs.apps-check.result == 'success') ||
+      (needs.release-please.outputs.apps-apart != 'true' && needs.check.result == 'success')) }}
+    permissions:
+      contents: read
+      id-token: write
+      statuses: read
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: ${{ needs.release-please.outputs.apps-tag }}
+      sha: ${{ needs.release-please.outputs.apps-sha }}
+
+  access-check-apps:
+    name: Vault access check (apps)
+    if: github.ref == 'refs/heads/main' && inputs.access-check
+    permissions:
+      contents: read
+      id-token: write
+      statuses: read
+    uses: ./.github/workflows/release.yml
+    with:
+      access-check: true
+
+  access-check-web:
+    name: Vault access check (web)
+    if: github.ref == 'refs/heads/main' && inputs.access-check
+    permissions:
+      contents: read
+      id-token: write
+      statuses: read
+    uses: ./.github/workflows/web.yml
+    with:
+      access-check: true

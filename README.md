@@ -2,6 +2,8 @@
 
 An Arabic hadith library for Android, iOS and the web, built with Expo Router. The ten books contain 402 entries. Read a book continuously or open a single reference from search, a bookmark or a shared link. Looking up a reference leaves the reading position alone until you choose **القراءة من هنا**.
 
+[Read on 40x40s.com](https://40x40s.com) · [Open a hadith](https://40x40s.com/hadith/269) · [Release guide](docs/release.md)
+
 ## Run locally
 
 Use the Bun and Node versions in [mise.toml](mise.toml). Run these commands at the repository root.
@@ -22,9 +24,12 @@ bun run playwright install chromium
 bun run test:e2e
 bun run native:export
 bun run web:deploy:check
+bun run store:check
 ```
 
 The browser tests serve the production export through Playwright request interception. They exercise offline content, updates during reading, search, saving, drafts and the Folio layout. The native export checks the Android and iOS bundles. The deployment check is a Cloudflare dry run.
+
+On main, **Release please** runs checks and deploys the web reader and static catalog. Merging its app release pull request also starts the store workflows. The jobs fetch scoped credentials from the ieasybooks Vault.
 
 ## Project map
 

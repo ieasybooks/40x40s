@@ -1,0 +1,9 @@
+Explore ten Arabic collections in the tradition of gathering forty hadiths on a theme. Topics include the life of the Prophet, seeking knowledge and matters of the heart. The interface and texts are in Arabic.
+
+Read a book in order or jump to a hadith by its printed number. Each book remembers where you stopped.
+
+Search the text, chains of narration and references with or without Arabic vowel marks. Search across the library or within one book.
+
+Save a hadith, copy it with its citation or share a direct link. Adjust the text size, switch to night mode or collapse the chains of narration.
+
+The library is included in the app. Reading and search work offline. Bookmarks and reading positions stay on your device. No account is required.

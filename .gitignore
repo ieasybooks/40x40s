@@ -18,3 +18,8 @@ apps/app/public/.well-known/
 *.p8
 *.p12
 .DS_Store
+.bundle/
+vendor/bundle/
+build/release/
+fastlane/report.xml
+fastlane/README.md

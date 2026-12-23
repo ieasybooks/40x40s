@@ -1,0 +1,193 @@
+require "json"
+require "open3"
+require "securerandom"
+require "ieasybooks/release"
+
+ROOT = File.expand_path("..", __dir__)
+EXPO = JSON.parse(File.read(File.join(ROOT, "apps/app/app.json"))).fetch("expo")
+APP_IDENTIFIER = EXPO.fetch("ios").fetch("bundleIdentifier")
+raise "iOS and Android need a common store identifier" unless EXPO.fetch("android").fetch("package") == APP_IDENTIFIER
+# Google Play's answer to a completed release for an app it has never published.
+DRAFT_APP = "Only releases with status draft may be created on draft app"
+TEAM_ID = EXPO.fetch("ios").fetch("appleTeamId")
+IOS_PROJECT = File.join(ROOT, "apps/app/ios")
+# Expo derives the target name from موسوعة الأربعين.
+IOS_NAME = "mwswahalarbayn"
+OUTPUT = File.join(ROOT, "build/release")
+
+skip_docs
+opt_out_usage
+
+RELEASE_TOOL = File.join(ROOT, "node_modules/.bin/ieasybooks-release")
+
+def release_info
+  out, status = Open3.capture2(RELEASE_TOOL, "release-info", "--app", "apps/app", chdir: ROOT)
+  UI.user_error!("ieasybooks-release release-info failed; is node_modules installed?") unless status.success?
+  info = JSON.parse(out)
+  {
+    version: info.fetch("version"),
+    ios_build_number: info.fetch("iosBuildNumber"),
+    android_version_code: info.fetch("androidVersionCode")
+  }
+end
+
+def dry_run?(options)
+  options[:dry_run].to_s == "true"
+end
+
+def metadata_dir
+  ENV.fetch("STORE_METADATA_DIR")
+end
+
+def apple_api_key
+  key = JSON.parse(File.read(ENV.fetch("APPLE_API_KEY_FILE")))
+  app_store_connect_api_key(key_id: key.fetch("key_id"), issuer_id: key.fetch("issuer_id"), key_content: key.fetch("key"), in_house: false)
+end
+
+platform :ios do
+  # Apple refuses to change a version under review. Only the submit lane
+  # may replace an older review, after the new binary finishes processing.
+  lane :build do |options|
+    api_key = apple_api_key
+    keychain_name = "forties-release"
+    keychain_password = SecureRandom.hex(24)
+    create_keychain(
+      name: keychain_name,
+      password: keychain_password,
+      unlock: true,
+      timeout: 0,
+      lock_when_sleeps: false,
+      default_keychain: false,
+      add_to_search_list: true
+    )
+    begin
+      import_certificate(
+        certificate_path: ENV.fetch("APPLE_DISTRIBUTION_CERTIFICATE_FILE"),
+        certificate_password: ENV.fetch("APPLE_DISTRIBUTION_CERTIFICATE_PASSWORD"),
+        keychain_name: keychain_name,
+        keychain_password: keychain_password
+      )
+      get_provisioning_profile(
+        api_key: api_key,
+        app_identifier: APP_IDENTIFIER,
+        team_id: TEAM_ID,
+        readonly: false,
+        output_path: OUTPUT
+      )
+      profile = lane_context[SharedValues::SIGH_NAME]
+      update_code_signing_settings(
+        path: File.join(IOS_PROJECT, "#{IOS_NAME}.xcodeproj"),
+        use_automatic_signing: false,
+        team_id: TEAM_ID,
+        targets: [IOS_NAME],
+        build_configurations: ["Release"],
+        code_sign_identity: "Apple Distribution",
+        profile_name: profile,
+        bundle_identifier: APP_IDENTIFIER
+      )
+      ipa = build_app(
+        workspace: File.join(IOS_PROJECT, "#{IOS_NAME}.xcworkspace"),
+        scheme: IOS_NAME,
+        configuration: "Release",
+        clean: true,
+        export_method: "app-store",
+        export_team_id: TEAM_ID,
+        export_options: { signingStyle: "manual", provisioningProfiles: { APP_IDENTIFIER => profile } },
+        output_directory: OUTPUT,
+        output_name: "40x40s.ipa"
+      )
+      upload_to_app_store(
+        api_key: api_key,
+        app_identifier: APP_IDENTIFIER,
+        ipa: ipa,
+        skip_metadata: true,
+        skip_screenshots: true,
+        skip_app_version_update: true,
+        submit_for_review: false,
+        run_precheck_before_submit: false,
+        verify_only: dry_run?(options),
+        force: true
+      )
+    ensure
+      delete_keychain(name: keychain_name)
+    end
+  end
+
+  lane :submit do |options|
+    api_key = apple_api_key
+    info = release_info
+    app = Spaceship::ConnectAPI::App.find(APP_IDENTIFIER) || UI.user_error!("App Store Connect has no #{APP_IDENTIFIER}")
+    replacement = Ieasybooks::Release::ReviewReplacement.new(
+      store: Ieasybooks::Release::AppStoreReviews.new(app, Spaceship::ConnectAPI::Platform::IOS),
+      version: info[:version],
+      build: info[:ios_build_number],
+      log: ->(message) { UI.message(message) }
+    )
+    clear_review = lambda do |dry_run|
+      replacement.run(dry_run: dry_run)
+    rescue Ieasybooks::Release::ReviewReplacement::Error => e
+      UI.user_error!(e.message)
+    end
+    if dry_run?(options)
+      live = app.get_live_app_store_version
+      UI.message("Would submit #{info[:version]} (#{info[:ios_build_number]}) to replace #{live&.version_string || 'nothing'} on the App Store.")
+      clear_review.call(true)
+      next
+    end
+
+    FastlaneCore::BuildWatcher.wait_for_build_processing_to_be_complete(
+      app_id: app.id,
+      platform: Spaceship::ConnectAPI::Platform::IOS,
+      app_version: info[:version],
+      build_version: info[:ios_build_number],
+      poll_interval: 30,
+      timeout_duration: 3 * 60 * 60,
+      return_spaceship_testflight_build: false
+    )
+    next if clear_review.call(false) == :already_submitted
+    upload_to_app_store(
+      api_key: api_key,
+      app_identifier: APP_IDENTIFIER,
+      app_version: info[:version],
+      build_number: info[:ios_build_number],
+      skip_binary_upload: true,
+      metadata_path: File.join(metadata_dir, "app-store/metadata"),
+      screenshots_path: File.join(metadata_dir, "app-store/screenshots"),
+      overwrite_screenshots: true,
+      submit_for_review: true,
+      automatic_release: true,
+      run_precheck_before_submit: false,
+      submission_information: { add_id_info_uses_idfa: false },
+      force: true
+    )
+  end
+end
+
+platform :android do
+  lane :publish do |options|
+    info = release_info
+    upload = lambda do |status|
+      upload_to_play_store(
+        json_key: ENV.fetch("GOOGLE_PLAY_SERVICE_ACCOUNT_FILE"),
+        package_name: APP_IDENTIFIER,
+        aab: options.fetch(:aab),
+        track: "production",
+        release_status: status,
+        version_name: "#{info[:version]} (#{info[:android_version_code]})",
+        metadata_path: File.join(metadata_dir, "google-play/metadata"),
+        sync_image_upload: true,
+        validate_only: dry_run?(options)
+      )
+    end
+    begin
+      upload.call("completed")
+    rescue StandardError => e
+      raise unless e.message.include?(DRAFT_APP)
+      note = "Google Play has never published #{APP_IDENTIFIER}, so it takes this release only as a draft. " \
+             "Send it for review in Play Console (Publishing overview); Google publishes it once approved."
+      UI.important(note)
+      puts("::notice::#{note}")
+      upload.call("draft")
+    end
+  end
+end

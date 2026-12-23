@@ -38,7 +38,8 @@
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "@ieasybooks/release": "github:ieasybooks/release#c361cc1146ffe9349e3b6e592c5bfa0260499bf6"
   },
   "expo": {
     "install": {

@@ -1,0 +1,5 @@
+The reader and its books are in Arabic. No account, subscription or payment is required. The library is bundled with the app. The app checks https://40x40s.com/content/v1/library.json for updates at launch.
+
+Open a book from المكتبة. Tap the index at the bottom to select a hadith. Tap its bookmark to save it to المحفوظات. In البحث, try العلم. The reading settings control text size, color theme and narration chains.
+
+Sharing can include a link to the same entry on 40x40s.com. Reporting an error opens an email draft for the reader to review before sending.

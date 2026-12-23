@@ -14,13 +14,36 @@ Native builds include the entire collection. At launch, a device takes the newes
 
 The site origin is `https://40x40s.com`. The web export is in `apps/app/dist`. A web deploy includes the library. Publishing here is independent of any editing tools.
 
-1. For the first deployment, configure the target Cloudflare account and the custom domain for the `forties-web` Worker. Use the repository checks in the README, then run `bun run wrangler deploy --config apps/app/wrangler.jsonc` once. This first launch has no live catalog to compare against.
-2. For later deployments use `bun run web:deploy`. It rebuilds the site and checks the previous live revision, existing links and Android association status before publishing. Pushing Git changes runs CI checks only.
-3. Check the site, `/book/8`, `/hadith/269`, `/privacy`, `/support` and the content file over HTTPS. Confirm both files below return JSON without redirects.
+[Release please](../.github/workflows/release-please.yml) runs [the checks](../.github/workflows/check.yml) on every main push. A passing commit pushed or merged by `AliOsm` goes to [Release web](../.github/workflows/web.yml). For another author’s push, Ali can run **Release web** manually on main once the commit has a successful **Checks** status.
+
+Deployments run one at a time. Each Worker version records the full Git SHA as its message. The workflow compares that commit with its candidate, skips older commits, rechecks the same one and refuses divergent history. Before uploading, it checks the live content revision, permanent links and Android association. Afterwards, `bun run web:verify` compares the production pages, library, sitemap and association files with the export and checks the `www` redirect and 404 response.
+
+[Infrastructure](https://github.com/ieasybooks/infrastructure) manages the apex, the `www` redirect and the deploy token. If the Worker ever needs to be recreated, build a clean, checked commit with `bun run web:build` and bootstrap it with the account credential before provisioning the scoped token again.
+
+```sh
+sha=$(git rev-parse HEAD)
+bun run wrangler deploy --config apps/app/wrangler.jsonc --message "$sha" --tag "$(git rev-parse --short=12 HEAD)"
+```
 
 Apple’s `/.well-known/apple-app-site-association` uses the team and bundle identifier in [app.json](../apps/app/app.json). Confirm the app ID has Associated Domains enabled before signing.
 
-Android’s `/.well-known/assetlinks.json` uses the **app signing certificate** from Play Console. Set `ANDROID_CERT_SHA256` before building the web export. Supply colon-separated hexadecimal bytes, with commas between certificates. The upload key is a different certificate. Without a signing fingerprint the export writes an empty association list and HTTPS links still work on the web. Do not publish a debug certificate.
+Android’s `/.well-known/assetlinks.json` uses the **app signing certificate** from Play Console. Set the repository Actions variable `ANDROID_CERT_SHA256` before the next main deployment. Supply colon-separated hexadecimal bytes, with commas between certificates. The upload key is a different certificate. Without a signing fingerprint the export writes an empty association list and HTTPS links still work on the web. Do not publish a debug certificate.
+
+## Release please and Vault
+
+The [manifest](../.release-please-manifest.json) starts at app version 1.0.1. The [configuration](../release-please-config.json) tracks `apps/app`, `packages/design` and `packages/library`. The app uses an empty package name for plain `v1.2.3` tags. The workspace plugin propagates package releases to the app. The shared [ieasybooks release tool](https://github.com/ieasybooks/release) derives both build numbers from this version. Keep its Bun and Ruby pins together.
+
+1. Use Conventional Commits. A `fix:` raises the patch version, `feat:` raises the minor version and a breaking change raises the major version. The **Commits** check verifies that releasing commits and the PR title affect a tracked folder. Use `content:` for catalog edits and `ci:` or `docs:` for tooling or documentation. Those changes ship with the site and leave native versions alone.
+2. Release please maintains a version and changelog PR. Add the new version’s Arabic and English notes in `apps/app/store/release-notes/<version>/` on main before merging it. The PR’s **Release check** validates the pending version against the listing and updates its lockfile. Run `bun run web:build && bun run store:screenshots` when the interface changes. The images use the actual Arabic web export at phone and tablet sizes. Review them and run `bun run store:check`.
+3. Ali squash-merges the release PR. Release please creates the GitHub release and tag. [Release apps](../.github/workflows/release.yml) builds the exact tagged commit after it passes checks. Manually pushing a matching version tag also starts a real release. A non-version tag such as `v-dry-run` signs builds and validates them with the stores without submitting.
+
+The ieasybooks Vault verifies GitHub OIDC claims for `AliOsm`, the ref and the calling and called workflows. The web job gets only `FORTIES_WEB_DEPLOY_TOKEN` for `forties-web`. Store jobs use the shared Android upload key, Apple distribution certificate and store API credentials. Run **Release please** on main with **access-check** selected to test allowed and refused requests without building or publishing.
+
+### Before the first store release
+
+Confirm the app records, signing capabilities, contact details and age ratings against [store.json](../apps/app/store/store.json). Apple and Google Play are enabled. The workflow audits store settings before submitting the listing. Google Play may require the first release to be sent for review from its draft in Play Console.
+
+AppGallery is disabled until it assigns an ID. Add the numeric ID as a string at `appGallery.appId` and include `appGallery` in `stores`. The workflow then audits the Huawei settings, uploads the signed APK and submits it for review.
 
 ## Native builds
 
