@@ -49,10 +49,17 @@ function Source(passage: Passage) {
     </>
   );
 }
+async function writeClipboard(value: string) {
+  if (Platform.OS !== "web") return Clipboard.setStringAsync(value);
+  // Expo's web fallback reports success even when the browser refuses the copy.
+  await navigator.clipboard.writeText(value);
+  return true;
+}
+
 function useCopy() {
   const [notice, setNotice] = useState("");
   async function copy(value: string, success: string) {
-    const ok = await Clipboard.setStringAsync(value).catch(() => false);
+    const ok = await writeClipboard(value).catch(() => false);
     setNotice(ok ? success : "تعذّر النسخ التلقائي. حدّد النص وانسخه يدويًا.");
   }
   return {

@@ -2,6 +2,32 @@ import { button, test, expect } from "./app";
 import { digits, SITE, CONTENT_PATH, catalog, findPassage, published } from "@forties/library";
 import source from "../content/library.json" with { type: "json" };
 
+test("canceling share leaves the clipboard alone and failed copies offer manual selection", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "share", {
+      value: async () => {
+        throw new DOMException("Canceled", "AbortError");
+      },
+    });
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        async writeText() {
+          sessionStorage.setItem("copyAttempted", "yes");
+          throw new DOMException("Access denied", "NotAllowedError");
+        },
+      },
+    });
+    document.execCommand = () => false;
+  });
+  await page.goto("/hadith/269");
+  await button(page, "مشاركة الحديث").click();
+  await button(page, "مشاركة النص").click();
+  expect(await page.evaluate(() => sessionStorage.getItem("copyAttempted"))).toBeNull();
+  await button(page, "نسخ الرابط").click();
+  await expect(page.getByText(/حدّد النص وانسخه يدويًا/)).toBeVisible();
+  await expect(page.getByRole("dialog").getByText(/40x40s\.com\/hadith\/269/)).toBeVisible();
+});
+
 test("copy, native web share, source and email drafts include the right reference", async ({ page, context }, testInfo) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.addInitScript(() => {
