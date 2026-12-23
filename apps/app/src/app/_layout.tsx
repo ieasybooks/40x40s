@@ -8,6 +8,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { Platform, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { WebHead } from "../features/WebHead";
+import { isAppPage } from "../features/stores/links";
 import { Library } from "../features/library/Library";
 import { SessionProvider, usePalette, useSession } from "../lib/session";
 import { useRouteFade } from "../ui/motion";
@@ -35,6 +36,7 @@ function Screens() {
   const c = usePalette(),
     { wide, ready, library } = useSession();
   const path = usePathname();
+  const sidebar = wide && !isAppPage(path);
   const layer = useRouteFade(path, ready);
   useEffect(() => {
     if (ready && Platform.OS !== "web") SplashScreen.hide();
@@ -48,7 +50,7 @@ function Screens() {
           pointerEvents={ready ? "auto" : "none"}
           style={{ ...row, flex: 1, alignItems: "stretch", alignSelf: "center", maxWidth: 1140, width: "100%" }}
         >
-          {wide && (
+          {sidebar && (
             <View style={{ width: 388, borderEndWidth: 1, borderColor: c.line }}>
               <Library />
             </View>

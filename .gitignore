@@ -7,6 +7,7 @@ playwright-report/
 apps/app/android/
 apps/app/ios/
 apps/app/public/content/
+apps/app/public/stores/qr-*.svg
 apps/app/public/.well-known/
 .wrangler/
 .env

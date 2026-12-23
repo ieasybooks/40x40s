@@ -1,3 +1,4 @@
+import { preserveAndroidLinks } from "./app-links";
 import { catalog, CONTENT_PATH, SITE, type Library } from "@forties/library";
 import { execFileSync } from "node:child_process";
 import source from "../content/library.json";
@@ -30,8 +31,6 @@ if (import.meta.main) {
     assertRelease(catalog.parse(await response.json()), next);
     const association = await fetch(SITE + "/.well-known/assetlinks.json", { cache: "no-store", signal: AbortSignal.timeout(15000) });
     if (!association.ok) throw new Error("Could not check Android app links.");
-    const live = await association.json();
-    if (!Array.isArray(live)) throw new Error("Expected an Android association list.");
-    if (live.length && !process.env.ANDROID_CERT_SHA256?.trim()) throw new Error("Set ANDROID_CERT_SHA256 to preserve Android app links.");
+    preserveAndroidLinks(await association.json());
   }
 }

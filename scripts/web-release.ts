@@ -4,6 +4,8 @@ import { resolve } from "node:path";
 import { expo } from "../apps/app/app.json";
 import { languages, pageNames, pagePath, pages } from "../apps/app/src/features/infoContent";
 import source from "../content/library.json";
+import { appPath } from "../apps/app/src/features/stores/links";
+import { appleLinks, androidLinks } from "./app-links";
 
 const root = resolve(import.meta.dir, "../apps/app/dist");
 const library = catalog.parse(source);
@@ -19,11 +21,12 @@ function finish(path: string, marker: string) {
   if (!head.includes(`<link rel="canonical" href="${SITE + path}"/>`) || !head.includes('<meta property="og:description"'))
     throw new Error("Missing page metadata at " + path);
   if (path.startsWith("/en/") && !head.includes('<html dir="ltr" lang="en">')) throw new Error("Wrong document language at " + path);
-  routes.push(path);
+  if (!head.includes('<meta name="robots" content="noindex"')) routes.push(path);
 }
 if (read(CONTENT_PATH) !== JSON.stringify(published(library))) throw new Error("Library differs from bundle");
 copyFileSync(resolve(import.meta.dir, "../apps/app", expo.icon), root + "/icon.png");
 finish("/", "books");
+for (const lang of languages) finish(appPath(lang), 'id="stores"');
 for (const page of pageNames) {
   for (const lang of languages) finish(pagePath(page, lang), xml(pages[page][lang].title));
 }
@@ -39,51 +42,9 @@ write(
     "\n</urlset>",
 );
 write("/robots.txt", "User-agent: *\nAllow: /\nSitemap: " + SITE + "/sitemap.xml\n");
-const host = new URL(SITE).host;
-if (!expo.ios.associatedDomains.includes("applinks:" + host)) throw new Error("Wrong associated domain");
-const components = expo.android.intentFilters
-  .flatMap((f) => f.data)
-  .map((link) => {
-    if (link.host !== host || link.scheme !== "https") throw new Error("Wrong Android app link origin");
-    return { "/": link.pathPrefix + "*" };
-  });
-for (const path of routes.filter((route) => /^\/(hadith|book)\//.test(route))) {
-  if (!components.some((c) => path.startsWith(c["/"].slice(0, -1)))) throw new Error("App links do not cover " + path);
-}
 mkdirSync(root + "/.well-known", { recursive: true });
-write(
-  "/.well-known/apple-app-site-association",
-  JSON.stringify({
-    applinks: {
-      details: [
-        {
-          appIDs: [expo.ios.appleTeamId + "." + expo.ios.bundleIdentifier],
-          components,
-        },
-      ],
-    },
-  }),
-);
-const fingerprints = (process.env.ANDROID_CERT_SHA256 ?? "")
-  .split(",")
-  .map((x) => x.trim().toUpperCase())
-  .filter(Boolean);
-if (fingerprints.some((f) => !/^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(f)))
-  throw new Error("Malformed Android signing certificate fingerprint");
-if (!fingerprints.length) console.warn("No Play signing fingerprint supplied. Android links will open on the web.");
-write(
-  "/.well-known/assetlinks.json",
-  JSON.stringify(
-    fingerprints.length
-      ? [
-          {
-            relation: ["delegate_permission/common.handle_all_urls"],
-            target: { namespace: "android_app", package_name: expo.android.package, sha256_cert_fingerprints: fingerprints },
-          },
-        ]
-      : [],
-  ),
-);
+write("/.well-known/apple-app-site-association", JSON.stringify(appleLinks()));
+write("/.well-known/assetlinks.json", JSON.stringify(androidLinks()));
 write(
   "/_headers",
   `/.well-known/apple-app-site-association
@@ -97,4 +58,4 @@ ${CONTENT_PATH}
   Referrer-Policy: no-referrer
 `,
 );
-console.log(`Verified ${routes.length} routes for ${SITE}`);
+console.log(`Verified ${routes.length} sitemap pages and ${languages.length} app pages for ${SITE}`);

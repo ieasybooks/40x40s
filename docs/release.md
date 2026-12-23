@@ -27,9 +27,17 @@ sha=$(git rev-parse HEAD)
 bun run wrangler deploy --config apps/app/wrangler.jsonc --message "$sha" --tag "$(git rev-parse --short=12 HEAD)"
 ```
 
-Apple’s `/.well-known/apple-app-site-association` uses the team and bundle identifier in [app.json](../apps/app/app.json). Confirm the app ID has Associated Domains enabled before signing.
+### App pages and deep links
 
-Android’s `/.well-known/assetlinks.json` uses the **app signing certificate** from Play Console. Set the repository Actions variable `ANDROID_CERT_SHA256` before the next main deployment. Supply colon-separated hexadecimal bytes, with commas between certificates. The upload key is a different certificate. Without a signing fingerprint the export writes an empty association list and HTTPS links still work on the web. Do not publish a debug certificate.
+Share [40x40s.com/app](https://40x40s.com/app) or [40x40s.com/en/app](https://40x40s.com/en/app). On desktop these pages show store badges and a QR code for the same page. On phones they open the device’s store when configured. The reader’s mobile banner follows the current page and query. Closing it hides it until the next page load.
+
+Google Play uses the package name in [app.json](../apps/app/app.json). Its public URL works once Google publishes the listing. Set the numeric Apple ID from App Store Connect as the repository Actions variable `APPLE_APP_ID` and the numeric AppGallery ID as `HUAWEI_APP_ID` when available. Without a store ID the corresponding phones get a link to open the installed app via `forties://`. With the Apple ID, Safari uses its Smart App Banner. To test locally, use `EXPO_PUBLIC_APPLE_APP_ID` and `EXPO_PUBLIC_HUAWEI_APP_ID` for both the web build and browser tests.
+
+The web build derives the Apple association file from the Android HTTPS paths, Apple team and bundle ID. The library, book, hadith and app links open in installed builds that support them. The information pages stay on the web. Confirm the App ID has Associated Domains enabled before signing.
+
+Android’s `/.well-known/assetlinks.json` includes the certificate that the release workflow checks on the signed APK. For Google Play installs, add the **app signing certificate** from Play Console to the repository Actions variable `ANDROID_CERT_SHA256`. Supply colon-separated hexadecimal bytes, with commas between certificates. Keep previous signing certificates during rotation. Never publish a debug certificate.
+
+After changing an Actions variable, deploy a new commit on main. Re-running the live commit only verifies its files.
 
 ## Release please and Vault
 

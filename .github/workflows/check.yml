@@ -24,6 +24,8 @@ jobs:
       EXPO_NO_TELEMETRY: "1"
       WRANGLER_SEND_METRICS: "false"
       ANDROID_CERT_SHA256: ${{ vars.ANDROID_CERT_SHA256 }}
+      EXPO_PUBLIC_APPLE_APP_ID: ${{ vars.APPLE_APP_ID }}
+      EXPO_PUBLIC_HUAWEI_APP_ID: ${{ vars.HUAWEI_APP_ID }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:

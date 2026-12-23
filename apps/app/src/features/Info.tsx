@@ -8,6 +8,7 @@ import { usePalette, useSession } from "../lib/session";
 import { External } from "../ui/External";
 import { Option, row, T } from "../ui/common";
 import { pageNames, pagePath, pages, runs, type Language, type PageName } from "./infoContent";
+import { appPath } from "./stores/links";
 
 export function InfoLinks({ close }: { close: () => void }) {
   return pageNames.map((page) => (
@@ -132,9 +133,15 @@ export function Info({ page, lang = "ar" }: { page: PageName; lang?: Language })
             ))}
           </View>
         ))}
-        {page === "about" && !web && (
+        {page === "about" && (
           <T style={en && english}>
-            <External label={en ? "40x40s on the web" : brand + " على الويب"} url={SITE} lang={lang} />
+            {web ? (
+              <a href={appPath(lang)} style={{ color: c.ink }}>
+                {en ? "Get the mobile app" : "تنزيل تطبيق الموسوعة"}
+              </a>
+            ) : (
+              <External label={en ? "40x40s on the web" : brand + " على الويب"} url={SITE + pagePath("about", lang)} lang={lang} />
+            )}
           </T>
         )}
         <View style={{ ...row, flexWrap: "wrap", columnGap: 20, borderTopWidth: 1, borderColor: c.line, paddingTop: 12 }}>

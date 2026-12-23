@@ -29,7 +29,10 @@ async function verify() {
   await get(SITE + "/missing-page-check", 404);
   await Promise.all([
     matches("/", "index.html", "text/html"),
-    ...[book, passage, ...information].map((path) => matches(path, path.slice(1) + ".html", "text/html")),
+    matches("/og-card.png", "og-card.png", "image/png"),
+    matches("/apple-touch-icon.png", "apple-touch-icon.png", "image/png"),
+    ...languages.map((lang) => matches(`/stores/qr-${lang}.svg`, `stores/qr-${lang}.svg`, "image/svg+xml")),
+    ...[book, passage, "/app", "/en/app", ...information].map((path) => matches(path, path.slice(1) + ".html", "text/html")),
     ...[CONTENT_PATH, "/.well-known/apple-app-site-association", "/.well-known/assetlinks.json"].map((path) =>
       matches(path, path.slice(1), "application/json"),
     ),

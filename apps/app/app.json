@@ -28,6 +28,9 @@
           "autoVerify": true,
           "category": ["BROWSABLE", "DEFAULT"],
           "data": [
+            { "scheme": "https", "host": "40x40s.com", "path": "/" },
+            { "scheme": "https", "host": "40x40s.com", "path": "/app" },
+            { "scheme": "https", "host": "40x40s.com", "path": "/en/app" },
             { "scheme": "https", "host": "40x40s.com", "pathPrefix": "/hadith/" },
             { "scheme": "https", "host": "40x40s.com", "pathPrefix": "/book/" }
           ]

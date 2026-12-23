@@ -70,6 +70,8 @@ async function artwork() {
   </style><img src="data:image/png;base64,${icon}"><div>${brand}</div></html>`);
   await page.evaluate(() => document.fonts.ready);
   await save(["google-play"], "feature-graphic.png", await page.screenshot());
+  await page.setViewportSize({ width: 1200, height: 630 });
+  await page.screenshot({ path: "apps/app/public/og-card.png" });
   for (const [store, size] of [
     ["google-play", 512],
     ["appgallery", 216],
@@ -78,6 +80,8 @@ async function artwork() {
     await page.addStyleTag({ content: "div{display:none} img{width:100%}" });
     await save([store], "icon.png", await page.screenshot());
   }
+  await page.setViewportSize({ width: 180, height: 180 });
+  await page.screenshot({ path: "apps/app/public/apple-touch-icon.png" });
   await page.close();
 }
 

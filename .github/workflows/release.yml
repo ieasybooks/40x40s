@@ -289,10 +289,9 @@ jobs:
         working-directory: apps/app/android
         run: ./gradlew --no-daemon bundleRelease assembleRelease -PreactNativeArchitectures=armeabi-v7a,arm64-v8a,x86_64
       - name: Check they're signed with the upload key
-        env:
-          SHA256: 9D:E6:FD:8C:3C:3D:93:57:A5:F4:32:DA:EF:B2:49:2C:E8:46:64:45:BB:B3:77:3F:8A:BA:98:0B:8E:11:7B:4A
         run: |
           set -euo pipefail
+          SHA256=$(bun -e 'import { apkCertificate } from "./scripts/app-links"; console.log(apkCertificate)')
           name=$(./node_modules/.bin/ieasybooks-release release-info --app apps/app | jq -r '"40x40s-\(.version)-\(.androidVersionCode)"')
           mkdir -p build/release
           cp apps/app/android/app/build/outputs/bundle/release/app-release.aab "build/release/$name.aab"
