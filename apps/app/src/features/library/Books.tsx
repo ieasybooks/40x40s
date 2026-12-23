@@ -118,17 +118,19 @@ export function Books() {
       ))}
       {show && (
         <Sheet title="التصنيفات" close={() => setShow(false)}>
-          {[undefined, ...topics].map((t) => (
-            <Option
-              key={t ?? "all"}
-              label={t ?? "كل التصنيفات"}
-              selected={t === topic}
-              onPress={() => {
-                setTopic(t);
-                setShow(false);
-              }}
-            />
-          ))}
+          {(dismiss) =>
+            [undefined, ...topics].map((t) => (
+              <Option
+                key={t ?? "all"}
+                label={t ?? "كل التصنيفات"}
+                selected={t === topic}
+                onPress={() => {
+                  setTopic(t);
+                  dismiss();
+                }}
+              />
+            ))
+          }
         </Sheet>
       )}
     </ScrollView>

@@ -16,6 +16,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSheetDismiss, webPart } from "./motion";
 import { usePalette } from "../lib/session";
 
 export const row = { flexDirection: "row", alignItems: "center" } as const;
@@ -62,11 +63,14 @@ type Action = {
   disabled?: boolean;
   selected?: boolean;
   testID?: string;
+  part?: string;
   style?: StyleProp<ViewStyle>;
 };
-export function Tap({ label, hint, onPress, disabled, selected, children, style, testID }: Action & { children: ReactNode }) {
+export function Tap({ label, hint, onPress, disabled, selected, children, style, testID, part }: Action & { children: ReactNode }) {
   return (
     <Pressable
+      {...(part ? webPart(part) : {})}
+      {...(Platform.OS === "web" && selected !== undefined ? { "aria-pressed": selected } : {})}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint={hint}
@@ -115,23 +119,36 @@ export function goBack() {
 export function Back() {
   return <IconButton label="رجوع" icon={ChevronRight} onPress={goBack} />;
 }
-export function Sheet({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
+export function Sheet({
+  title,
+  close,
+  children,
+}: {
+  title: string;
+  close: () => void;
+  children: ReactNode | ((dismiss: () => void) => ReactNode);
+}) {
   const c = usePalette(),
     insets = useSafeAreaInsets();
+  const { sheet, backdrop, dismiss } = useSheetDismiss(close);
   return (
-    <Modal visible transparent animationType="none" onRequestClose={close} statusBarTranslucent>
+    <Modal visible transparent animationType="none" onRequestClose={dismiss} statusBarTranslucent>
       <KeyboardAvoidingView
         {...rtl}
         style={{ ...direction, flex: 1, justifyContent: "flex-end", alignItems: "center" }}
         behavior={Platform.select({ ios: "padding", android: "height" })}
       >
         <Pressable
+          {...webPart("backdrop")}
+          ref={backdrop}
           accessibilityLabel="إغلاق النافذة"
           accessibilityRole="button"
-          onPress={close}
+          onPress={dismiss}
           style={[StyleSheet.absoluteFill, { backgroundColor: "#0c0f0e66" }]}
         />
         <View
+          {...webPart("sheet")}
+          ref={sheet}
           accessibilityViewIsModal
           style={{
             backgroundColor: c.panel,
@@ -158,13 +175,13 @@ export function Sheet({ title, close, children }: { title: string; close: () => 
             <T accessibilityRole="header" kind="title" style={{ flex: 1 }}>
               {title}
             </T>
-            <IconButton label="إغلاق" icon={X} onPress={close} />
+            <IconButton label="إغلاق" icon={X} onPress={dismiss} />
           </View>
           <ScrollView
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: 24 }}
           >
-            {children}
+            {typeof children === "function" ? children(dismiss) : children}
           </ScrollView>
         </View>
       </KeyboardAvoidingView>

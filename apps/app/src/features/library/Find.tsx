@@ -136,17 +136,19 @@ export function Find({ saved = false }: { saved?: boolean }) {
       )}
       {show && (
         <Sheet title="تحديد الكتاب" close={() => setShow(false)}>
-          {[undefined, ...library.books].map((b) => (
-            <Option
-              key={b?.id ?? "all"}
-              label={b?.title ?? "كل الكتب"}
-              selected={b?.id === scope}
-              onPress={() => {
-                setScope(b?.id);
-                setShow(false);
-              }}
-            />
-          ))}
+          {(dismiss) =>
+            [undefined, ...library.books].map((b) => (
+              <Option
+                key={b?.id ?? "all"}
+                label={b?.title ?? "كل الكتب"}
+                selected={b?.id === scope}
+                onPress={() => {
+                  setScope(b?.id);
+                  dismiss();
+                }}
+              />
+            ))
+          }
         </Sheet>
       )}
     </View>

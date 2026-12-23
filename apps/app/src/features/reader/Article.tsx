@@ -81,7 +81,13 @@ export function Article({ book, revision, hadith: h, focus, showChapter = true }
           ص {digits(h.page)}
         </T>
         <View style={{ ...row, marginEnd: -12 }}>
-          <IconButton icon={Bookmark} active={saved} label={saveLabel} onPress={() => setReader((r) => toggleBookmark(r, h.id))} />
+          <IconButton
+            icon={Bookmark}
+            part="bookmark"
+            active={saved}
+            label={saveLabel}
+            onPress={() => setReader((r) => toggleBookmark(r, h.id))}
+          />
           <Actions book={book} hadith={h} revision={revision} suffix={suffix} />
         </View>
       </View>

@@ -3,9 +3,11 @@ import { router } from "expo-router";
 import { type ComponentRef, useCallback, useLayoutEffect, useRef, useState } from "react";
 import { ScrollView, View } from "react-native";
 import { usePalette } from "../../lib/session";
+import { motionEnabled } from "../../ui/motion";
 import { Article } from "./Article";
 
-type FlowProps = { edition: Edition; index: number; select: (index: number) => void; register: (jump: (index: number) => void) => void };
+export type Jump = (index: number, smooth?: boolean) => void;
+type FlowProps = { edition: Edition; index: number; select: (index: number) => void; register: (jump: Jump) => void };
 export function Flow({ edition, index, select, register }: FlowProps) {
   const { book } = edition;
   const c = usePalette();
@@ -13,21 +15,57 @@ export function Flow({ edition, index, select, register }: FlowProps) {
   const offsets = useRef<number[]>([]);
   const [height, setHeight] = useState(0);
   const target = useRef<number | null>(index);
+  const frame = useRef<number | null>(null);
+  const readAt = useRef<(y: number) => void>(() => {});
+  useLayoutEffect(() => {
+    readAt.current = (y) => {
+      const i = offsets.current.findLastIndex((top) => top <= y + 48);
+      if (i >= 0 && i !== index) select(i);
+    };
+  }, [select, index]);
   const jump = useCallback(
-    (i: number) => {
+    (i: number, smooth = false) => {
+      if (frame.current !== null) cancelAnimationFrame(frame.current);
+      frame.current = null;
+      target.current = i;
+      const node = scroll.current;
       const y = offsets.current[i];
-      if (y === undefined || !height) return;
-      scroll.current?.scrollTo({ y, animated: false });
-      target.current = null;
+      if (!node || y === undefined || !height) return;
+      if (!smooth || !motionEnabled() || !(node instanceof HTMLElement) || Math.abs(node.scrollTop - y) > 2 * height) {
+        node.scrollTo({ y, animated: false });
+        target.current = null;
+        return;
+      }
+
+      const from = node.scrollTop,
+        start = performance.now();
+      let last = from;
+      const step = (now: number) => {
+        // Hand control back to the reader if they scroll during the jump.
+        if (Math.abs(node.scrollTop - last) > 1) {
+          if (node.clientHeight) readAt.current(node.scrollTop);
+        } else {
+          const t = Math.min(1, Math.max(0, (now - start) / 250));
+          last = y + (from - y) * (1 - t) ** 3;
+          node.scrollTop = last;
+          if (t < 1) {
+            frame.current = requestAnimationFrame(step);
+            return;
+          }
+        }
+        frame.current = null;
+        target.current = null;
+      };
+      frame.current = requestAnimationFrame(step);
     },
     [height],
   );
   useLayoutEffect(() => {
-    register((i) => {
-      target.current = i;
-      jump(i);
-    });
+    register(jump);
     if (target.current !== null) jump(target.current);
+    return () => {
+      if (frame.current !== null) cancelAnimationFrame(frame.current);
+    };
   }, [jump, register]);
   return (
     <ScrollView
@@ -36,14 +74,12 @@ export function Flow({ edition, index, select, register }: FlowProps) {
       scrollEventThrottle={32}
       onLayout={(ev) => setHeight(ev.nativeEvent.layout.height)}
       onContentSizeChange={() => {
-        if (target.current !== null) jump(target.current);
+        if (target.current !== null && frame.current === null) jump(target.current);
       }}
       onScroll={(ev) => {
         // React Native Web can deliver its final scroll event after the view is hidden or removed.
         if (!scroll.current || !ev.nativeEvent.layoutMeasurement.height || target.current !== null) return;
-        const y = ev.nativeEvent.contentOffset.y;
-        const i = offsets.current.findLastIndex((top) => top <= y + 48);
-        if (i >= 0 && i !== index) select(i);
+        readAt.current(ev.nativeEvent.contentOffset.y);
       }}
     >
       {book.hadiths.map((h, i) => (
@@ -52,7 +88,7 @@ export function Flow({ edition, index, select, register }: FlowProps) {
           testID={"entry-" + h.id}
           onLayout={(ev) => {
             offsets.current[i] = ev.nativeEvent.layout.y;
-            if (target.current === i) jump(i);
+            if (target.current === i && frame.current === null) jump(i);
           }}
           style={{
             paddingHorizontal: 24,

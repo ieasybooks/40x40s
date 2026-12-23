@@ -6,6 +6,7 @@ import { Image, View } from "react-native";
 import { usePalette, useSession } from "../../lib/session";
 import { IconButton, Option, row, Sheet, spread, T, Tap } from "../../ui/common";
 import { Settings } from "../Settings";
+import { switchTab, TabTransition } from "../../ui/motion";
 import { Books } from "./Books";
 import { Find } from "./Find";
 
@@ -37,7 +38,7 @@ export function Library() {
           التخزين غير متاح. تغييراتك لهذه الجلسة فقط.
         </T>
       )}
-      {tab.key === "books" ? <Books /> : <Find saved={tab.key === "saved"} key={tab.key} />}
+      <TabTransition>{tab.key === "books" ? <Books /> : <Find saved={tab.key === "saved"} key={tab.key} />}</TabTransition>
       <View style={{ ...row, borderTopWidth: 1, borderColor: c.line, minHeight: 64, paddingHorizontal: 8 }}>
         {tabs.map(({ key, title, icon: Icon }, i) => {
           const active = key === tab.key;
@@ -46,7 +47,7 @@ export function Library() {
               key={key}
               label={title}
               selected={active}
-              onPress={() => select(tabs[i]!)}
+              onPress={() => switchTab(() => select(tabs[i]!))}
               style={{ alignItems: "center", justifyContent: "center", flex: 1, gap: 4, minHeight: 64, paddingVertical: 8 }}
             >
               {active && <View style={{ position: "absolute", top: 0, height: 2, width: 48, backgroundColor: c.ink }} />}

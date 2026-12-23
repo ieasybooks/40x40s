@@ -15,9 +15,10 @@ export default function Document({ children }: { children: ReactNode }) {
         <meta name="description" content={description} />
         <title>{brand}</title>
         <ScrollViewStyleReset />
+        <link rel="stylesheet" href="/reader.css" />
         <style
           dangerouslySetInnerHTML={{
-            __html: `html,body{background:${day.paper};height:100%;overflow:hidden}@media(prefers-color-scheme:dark){html,body{background:${night.paper}}}#root{height:100dvh;display:flex;flex:1}*{scrollbar-width:thin;scrollbar-color:#797b742e transparent} [role=button]:focus-visible{outline:2px solid #9b844b;outline-offset:-2px} @media(hover:hover){[role=button]:hover{filter:brightness(.92)}}`,
+            __html: `html,body{background:${day.paper};height:100%;overflow:hidden}@media(prefers-color-scheme:dark){html,body{background:${night.paper}}}#root{height:100dvh;display:flex;flex:1}*{scrollbar-width:thin;scrollbar-color:#797b742e transparent}`,
           }}
         />
         {headNodes}

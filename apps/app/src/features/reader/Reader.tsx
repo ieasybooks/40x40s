@@ -8,7 +8,7 @@ import { Back, IconButton, Option, row, Sheet, spread, T, Tap } from "../../ui/c
 import { Settings } from "../Settings";
 import { Article } from "./Article";
 import { Contents } from "./Contents";
-import { Flow } from "./Flow";
+import { Flow, type Jump } from "./Flow";
 
 export function ReadPage({ id, single = false, home = false }: { id: number; single?: boolean; home?: boolean }) {
   const { library, ready, checking, reader } = useSession();
@@ -61,8 +61,8 @@ function Reader({
   const [panel, setPanel] = useState<"index" | "font">();
 
   const { width } = useWindowDimensions();
-  const scroll = useRef<(i: number) => void>(() => {});
-  const register = useCallback((jump: (i: number) => void) => {
+  const scroll = useRef<Jump>(() => {});
+  const register = useCallback((jump: Jump) => {
     scroll.current = jump;
   }, []);
   const current = book.hadiths[index]!;
@@ -75,11 +75,10 @@ function Reader({
     setReader((r) => remember(r, { book, hadith: book.hadiths[i]! }));
   };
   const jump = (i: number) => {
-    setPanel(undefined);
     if (single) router.replace(hadithPath(book.hadiths[i]!.id));
     else {
       select(i);
-      scroll.current(i);
+      scroll.current(i, Math.abs(i - index) === 1);
     }
   };
   const keep = () => setReader((r) => remember(r, { book, hadith: current }));
@@ -170,7 +169,20 @@ function Reader({
       </View>
       {!!panel && (
         <Sheet title={panel === "font" ? "إعدادات القراءة" : book.title} close={() => setPanel(undefined)}>
-          {panel === "font" ? <Settings /> : <Contents book={book} index={index} jump={jump} />}
+          {(dismiss) =>
+            panel === "font" ? (
+              <Settings />
+            ) : (
+              <Contents
+                book={book}
+                index={index}
+                jump={(i) => {
+                  dismiss();
+                  jump(i);
+                }}
+              />
+            )
+          }
         </Sheet>
       )}
     </View>

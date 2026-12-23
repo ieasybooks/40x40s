@@ -1,7 +1,7 @@
 import { ReadexPro_400Regular } from "@expo-google-fonts/readex-pro/400Regular";
 import { night } from "@forties/design";
 import { useFonts } from "expo-font";
-import { LocaleProvider, Stack } from "expo-router";
+import { LocaleProvider, Stack, usePathname } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import * as SplashScreen from "expo-splash-screen";
@@ -9,6 +9,7 @@ import { Platform, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { Library } from "../features/library/Library";
 import { SessionProvider, usePalette, useSession } from "../lib/session";
+import { useRouteFade } from "../ui/motion";
 import { direction, row, rtl } from "../ui/common";
 
 if (Platform.OS !== "web") void SplashScreen.preventAutoHideAsync();
@@ -32,6 +33,7 @@ export default function Layout() {
 function Screens() {
   const c = usePalette(),
     { wide, ready } = useSession();
+  const layer = useRouteFade(usePathname(), ready);
   useEffect(() => {
     if (ready && Platform.OS !== "web") SplashScreen.hide();
   }, [ready]);
@@ -48,7 +50,7 @@ function Screens() {
               <Library />
             </View>
           )}
-          <View style={{ flex: 1, minWidth: 0, maxWidth: wide ? undefined : 640, marginHorizontal: "auto" }}>
+          <View ref={layer} style={{ flex: 1, minWidth: 0, maxWidth: wide ? undefined : 640, marginHorizontal: "auto" }}>
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.paper }, animation: "none" }} />
           </View>
         </View>

@@ -27,6 +27,7 @@ async function verify() {
   await get(SITE + "/missing-page-check", 404);
   await Promise.all([
     matches("/", "index.html", "text/html"),
+    matches("/reader.css", "reader.css", "text/css"),
     ...[book, passage, "/about", "/support", "/privacy", "/terms"].map((path) => matches(path, path.slice(1) + ".html", "text/html")),
     ...[CONTENT_PATH, "/.well-known/apple-app-site-association", "/.well-known/assetlinks.json"].map((path) =>
       matches(path, path.slice(1), "application/json"),
