@@ -1,11 +1,10 @@
 {
-  "revision": 1,
+  "revision": 2,
   "books": [
     {
       "id": 11,
       "title": "الأحاديث القدسية الأربعينية",
       "author": "علي بن (سلطان) محمد، أبو الحسن نور الدين الملا الهروي القاري",
-      "link": "https://foulabook.com/ar/book/%D8%A7%D9%84%D8%A3%D8%AD%D8%A7%D8%AF%D9%8A%D8%AB-%D8%A7%D9%84%D9%82%D8%AF%D8%B3%D9%8A%D8%A9-%D8%A7%D9%84%D8%A3%D8%B1%D8%A8%D8%B9%D9%8A%D9%86%D9%8A%D8%A9-pdf",
       "hadiths": [
         {
           "id": 376,
@@ -417,7 +416,6 @@
       "id": 4,
       "title": "الأربعون في السيرة النبوية",
       "author": "عادل بن علي الشدي",
-      "link": "https://d1.islamhouse.com/data/ar/ih_books/single-03/ar-alarbaewun-fi-alsiyra.pdf",
       "hadiths": [
         {
           "id": 93,
@@ -858,7 +856,6 @@
       "id": 7,
       "title": "الأربعون حديثًا في طلب العلم وفضله",
       "author": "أبو سليمان المختار بن العربي مؤمن",
-      "link": "https://www.alukah.net/sharia/0/39856/%D8%A7%D9%84%D8%A3%D8%B1%D8%A8%D8%B9%D9%88%D9%86-%D8%AD%D8%AF%D9%8A%D8%AB%D8%A7-%D9%81%D9%8A-%D8%B7%D9%84%D8%A8-%D8%A7%D9%84%D8%B9%D9%84%D9%85-%D9%88%D9%81%D8%B6%D9%84%D9%87/",
       "hadiths": [
         {
           "id": 216,
@@ -1269,7 +1266,6 @@
       "id": 1,
       "title": "الأربعون في دلائل التوحيد",
       "author": "أبو إسماعيل عبد الله بن محمد الأنصاري الهروي",
-      "link": "https://archive.org/details/20210927_20210927_2230/page/n1/mode/2up",
       "hadiths": [
         {
           "id": 1,
@@ -1681,7 +1677,6 @@
       "id": 8,
       "title": "الأربعون القلبية",
       "author": "محمد صالح المنجد",
-      "link": "https://almunajjid.com/books/lessons/149",
       "hadiths": [
         {
           "id": 256,
@@ -2093,7 +2088,6 @@
       "id": 3,
       "title": "الأربعون في عظمة رب العالمين",
       "author": "محمد صالح المنجد",
-      "link": "https://almunajjid.com/books/lessons/95",
       "hadiths": [
         {
           "id": 53,
@@ -2504,7 +2498,6 @@
       "id": 5,
       "title": "الأربعين في صفة سيد المرسلين",
       "author": "إبراهيم بن محمد كشيدان",
-      "link": "https://www.noor-book.com/%D9%83%D8%AA%D8%A7%D8%A8-%D8%A7%D9%84%D8%A7%D8%B1%D8%A8%D8%B9%D9%8A%D9%86-%D9%81%D9%8A-%D8%B5%D9%81%D9%87-%D8%B3%D9%8A%D8%AF-%D8%A7%D9%84%D9%85%D8%B1%D8%B3%D9%84%D9%8A%D9%86-pdf",
       "hadiths": [
         {
           "id": 136,
@@ -2915,7 +2908,6 @@
       "id": 10,
       "title": "الأربعون حديثا في الأخلاق",
       "author": "بكر البعداني",
-      "link": "https://www.alukah.net/sharia/0/161988/%D8%A3%D8%B1%D8%A8%D8%B9%D9%88%D9%86-%D8%AD%D8%AF%D9%8A%D8%AB%D8%A7-%D9%81%D9%8A-%D8%A7%D9%84%D8%A3%D8%AE%D9%84%D8%A7%D9%82/",
       "hadiths": [
         {
           "id": 336,
@@ -3319,7 +3311,6 @@
       "id": 6,
       "title": "فيض المعين على جمع الأربعين في فضل القرآن المبين",
       "author": "علي بن (سلطان) محمد، أبو الحسن نور الدين الملا الهروي القاري",
-      "link": "https://shamela.ws/book/31378",
       "hadiths": [
         {
           "id": 176,
@@ -3731,7 +3722,6 @@
       "id": 9,
       "title": "الأربعون حديثاً في قواعد من الأحكام الشرعية وفضائل الأعمال والزهد",
       "author": "عبد الرحمن بن أبي بكر بن محمد بن سابق الدين الخضيري السيوطي",
-      "link": "https://www.noor-book.com/%D9%83%D8%AA%D8%A7%D8%A8-%D8%A7%D9%84%D8%A3%D8%B1%D8%A8%D8%B9%D9%88%D9%86-%D8%AD%D8%AF%D9%8A%D8%AB%D8%A7%D9%8B-%D9%81%D9%8A-%D9%82%D9%88%D8%A7%D8%B9%D8%AF-%D9%85%D9%86-%D8%A7%D9%84%D8%A3%D8%AD%D9%83%D8%A7%D9%85-%D8%A7%D9%84%D8%B4%D8%B1%D8%B9%D9%8A%D8%A9-%D9%88%D9%81%D8%B6%D8%A7%D8%A6%D9%84-%D8%A7%D9%84%D8%A3%D8%B9%D9%85%D8%A7%D9%84-%D9%88%D8%A7%D9%84%D8%B2%D9%87%D8%AF-pdf",
       "hadiths": [
         {
           "id": 296,

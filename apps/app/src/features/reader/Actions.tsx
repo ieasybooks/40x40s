@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Platform, Share, TextInput } from "react-native";
 import { usePalette } from "../../lib/session";
 import { IconButton, Option, Sheet, T } from "../../ui/common";
-import { External, openExternal } from "../../ui/External";
+import { openExternal } from "../../ui/External";
 
 const titles = { more: "خيارات الحديث", share: "مشاركة الحديث", source: "مصدر الحديث", report: "الإبلاغ عن خطأ" };
 type Panel = keyof typeof titles;
@@ -50,7 +50,6 @@ function Source(passage: Passage) {
           {passage.hadith.takhreej}
         </T>
       )}
-      <External label="مصدر الكتاب" url={passage.book.link} />
     </>
   );
 }

@@ -24,7 +24,6 @@ const volume = z.object({
   author: text,
   shortAuthor: text.optional(),
   topics: z.array(text).min(1),
-  link: z.url({ protocol: /^https$/ }),
   hadiths: z.array(entry).min(1),
 });
 export const catalog = z.object({ revision: id, books: z.array(volume).min(1) }).superRefine(({ books }, ctx) => {

@@ -1,5 +1,5 @@
 import { button, test, expect } from "./app";
-import { digits, SITE, CONTENT_PATH, catalog, published } from "@forties/library";
+import { digits, SITE, CONTENT_PATH, catalog, findPassage, published } from "@forties/library";
 import source from "../content/library.json" with { type: "json" };
 
 test("copy, native web share, source and email drafts include the right reference", async ({ page, context }, testInfo) => {
@@ -23,12 +23,10 @@ test("copy, native web share, source and email drafts include the right referenc
   await tap("نسخ الحديث مع المصدر");
   await expect(page.getByText("نُسخ الحديث مع المصدر")).toBeVisible();
   const text = await page.evaluate(() => navigator.clipboard.readText());
-  const h = catalog
-    .parse(source)
-    .books.flatMap((b) => b.hadiths)
-    .find((h) => h.id === 269)!;
+  const { book, hadith: h } = findPassage(catalog.parse(source), 269)!;
+  const location = "الحديث " + digits(h.number) + " · ص " + digits(h.page);
   if (h.takhreej) expect(text).toContain(h.takhreej);
-  expect(text).toContain("الحديث " + digits(h.number) + " · ص " + digits(h.page));
+  expect(text).toContain(location);
   expect(text).toContain(SITE + "/hadith/269");
   await tap("مشاركة النص");
   expect(await page.evaluate(() => sessionStorage.getItem("share"))).toBe(JSON.stringify({ text }));
@@ -37,8 +35,13 @@ test("copy, native web share, source and email drafts include the right referenc
   await tap("إغلاق");
   await tap("المزيد");
   await tap("مصدر الحديث");
-  await tap("مصدر الكتاب");
-  expect(await page.evaluate(() => sessionStorage.getItem("external"))).toEqual(source.books.find((b) => b.id === 8)!.link);
+  await expect(page.getByText([book.title, book.author, location].join(" "), { exact: true })).toBeVisible();
+  await expect(button(page, "مصدر الكتاب")).toHaveCount(0);
+  await tap("إغلاق");
+  await tap("فهرس الكتاب");
+  await expect(page.getByText(book.author, { exact: true })).toBeVisible();
+  await expect(button(page, "مصدر الكتاب")).toHaveCount(0);
+  expect(await page.evaluate(() => sessionStorage.getItem("external"))).toBeNull();
   await tap("إغلاق");
   await tap("المزيد");
   await tap("الإبلاغ عن خطأ");

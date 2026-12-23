@@ -4,7 +4,7 @@
 
 Edit [the library](../content/library.json) by hand, then increase its integer `revision`. Each book has its own permanent ID. Each hadith has an ID unique across all books, separate from its printed number. Keep both IDs and the parent book stable. The web address, bookmark and reading position use those IDs. Use a new ID for each new entry.
 
-The initial collection follows Folio’s display order. Four books have a short author label for the list. The full author appears in the contents, citations and shares. Keep spelling, vowel marks, page and numbering from the edition. Book 4 has 43 entries. Book 10 jumps from 30 to 32. Use JSON null for absent titles, chains or citations. Never supply a placeholder. A source URL can point to an edition’s landing page.
+The initial collection follows Folio’s display order. Four books have a short author label for the list. The full author appears in the contents, citations and shares. Keep spelling, vowel marks, page and numbering from the edition. Book 4 has 43 entries. Book 10 jumps from 30 to 32. Use JSON null for absent titles, chains or citations. Never supply a placeholder. Omit external book and PDF URLs from the library.
 
 Run `bun run check` and `bun scripts/check-release.ts origin/main` before merging. CI compares against the prior revision. Each web build writes a validated snapshot to `/content/v1/library.json` and renders every book and hadith. Changes to the published format that older readers cannot parse need a new versioned path.
 

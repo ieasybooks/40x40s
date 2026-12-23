@@ -18,7 +18,7 @@ Three tabs give direct access to **المكتبة**, **البحث** and **الم
 
 - On first use, open directly to the books. On later visits, offer **متابعة القراءة** above them with the last book, hadith number and opening words.
 - Show the title, author and actual number of entries in the list. Show topics in the filter and the book’s contents. A book can appear under several topics. Filtering by تزكية should find a book also listed under أخلاق.
-- Each book has a contents list, a way to start at the beginning or resume, and a link to its source. Group entries under shared chapter headings. Where a title is missing or only says “الحديث الأول”, show the opening words of the matn beside the number.
+- Each book has a contents list with the author and topics, and a way to start at the beginning or resume. Group entries under shared chapter headings. Where a title is missing or only says “الحديث الأول”, show the opening words of the matn beside the number.
 
 ### القراءة · Read a book or one hadith
 
@@ -43,7 +43,7 @@ Three tabs give direct access to **المكتبة**, **البحث** and **الم
 ### المشاركة والمصادر · Share and check the source
 
 - Copy or share the full hadith with its citation, book, author, number, page and a permanent link. Offer a link alone too. A shared link opens the exact hadith in the installed app or on the web.
-- Show the printed page alongside **مصدر الكتاب**. Open the supplied source link. Only offer a jump to a PDF page where the edition and page mapping have been verified.
+- Keep **مصدر الحديث** inside the reader. Show the book, author, printed number, page and any available takhreej. Omit external book and PDF links.
 
 ### الإبلاغ عن خطأ · Report a correction
 
