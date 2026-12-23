@@ -23,7 +23,7 @@ async function trackReader(page: Page) {
         .toBeLessThan(1),
     movedThrough: async () => {
       const end = await reader.evaluate((node) => node.scrollTop);
-      return samples.evaluate((steps, end) => steps.some((y) => Math.abs(y - end) > 1), end);
+      return samples.evaluate((steps, end) => steps.some((y) => y !== end), end);
     },
     reset: () =>
       samples.evaluate((steps) => {

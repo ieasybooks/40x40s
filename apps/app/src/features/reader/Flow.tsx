@@ -50,13 +50,14 @@ export function Flow({ edition, index, select, register }: FlowProps) {
       let last = from;
       const step = (now: number) => {
         // Hand control back to the reader if they scroll during the jump.
-        if (Math.abs(node.scrollTop - last) > 1) {
+        if (node.scrollTop !== last) {
           if (node.clientHeight) readAt.current(node.scrollTop);
         } else {
           start ??= now;
           const t = Math.min(1, (now - start) / 250);
-          last = y + (from - y) * (1 - t) ** 3;
-          node.scrollTop = last;
+          node.scrollTop = y + (from - y) * (1 - t) ** 3;
+          // Browsers round fractional positions to device pixels.
+          last = node.scrollTop;
           if (t < 1) {
             frame.current = requestAnimationFrame(step);
             return;
