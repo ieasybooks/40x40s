@@ -1,7 +1,7 @@
 import { hadithPath, type Edition } from "@forties/library";
 import { router } from "expo-router";
 import { type ComponentRef, useCallback, useLayoutEffect, useRef, useState } from "react";
-import { ScrollView, View } from "react-native";
+import { Platform, ScrollView, View } from "react-native";
 import { usePalette } from "../../lib/session";
 import { motionEnabled } from "../../ui/motion";
 import { Article } from "./Article";
@@ -17,6 +17,13 @@ export function Flow({ edition, index, select, register }: FlowProps) {
   const target = useRef<number | null>(index);
   const frame = useRef<number | null>(null);
   const readAt = useRef<(y: number) => void>(() => {});
+  // On web, loading a font or unfolding a chain moves later passages without resizing them.
+  const measureWeb = useCallback(() => {
+    if (Platform.OS !== "web") return;
+    const content = scroll.current?.getInnerViewRef();
+    if (content instanceof HTMLElement && content.clientHeight)
+      offsets.current = Array.from(content.children, (child) => (child as HTMLElement).offsetTop);
+  }, []);
   useLayoutEffect(() => {
     readAt.current = (y) => {
       const i = offsets.current.findLastIndex((top) => top <= y + 48);
@@ -29,6 +36,7 @@ export function Flow({ edition, index, select, register }: FlowProps) {
       frame.current = null;
       target.current = i;
       const node = scroll.current;
+      measureWeb();
       const y = offsets.current[i];
       if (!node || y === undefined || !height) return;
       if (!smooth || !motionEnabled() || !(node instanceof HTMLElement) || Math.abs(node.scrollTop - y) > 2 * height) {
@@ -37,15 +45,16 @@ export function Flow({ edition, index, select, register }: FlowProps) {
         return;
       }
 
-      const from = node.scrollTop,
-        start = performance.now();
+      const from = node.scrollTop;
+      let start: number | undefined;
       let last = from;
       const step = (now: number) => {
         // Hand control back to the reader if they scroll during the jump.
         if (Math.abs(node.scrollTop - last) > 1) {
           if (node.clientHeight) readAt.current(node.scrollTop);
         } else {
-          const t = Math.min(1, Math.max(0, (now - start) / 250));
+          start ??= now;
+          const t = Math.min(1, (now - start) / 250);
           last = y + (from - y) * (1 - t) ** 3;
           node.scrollTop = last;
           if (t < 1) {
@@ -58,7 +67,7 @@ export function Flow({ edition, index, select, register }: FlowProps) {
       };
       frame.current = requestAnimationFrame(step);
     },
-    [height],
+    [height, measureWeb],
   );
   useLayoutEffect(() => {
     register(jump);
@@ -74,6 +83,7 @@ export function Flow({ edition, index, select, register }: FlowProps) {
       scrollEventThrottle={32}
       onLayout={(ev) => setHeight(ev.nativeEvent.layout.height)}
       onContentSizeChange={() => {
+        measureWeb();
         if (target.current !== null && frame.current === null) jump(target.current);
       }}
       onScroll={(ev) => {
@@ -86,10 +96,14 @@ export function Flow({ edition, index, select, register }: FlowProps) {
         <View
           key={h.id}
           testID={"entry-" + h.id}
-          onLayout={(ev) => {
-            offsets.current[i] = ev.nativeEvent.layout.y;
-            if (target.current === i && frame.current === null) jump(i);
-          }}
+          onLayout={
+            Platform.OS === "web"
+              ? undefined
+              : (ev) => {
+                  offsets.current[i] = ev.nativeEvent.layout.y;
+                  if (target.current === i && frame.current === null) jump(i);
+                }
+          }
           style={{
             paddingHorizontal: 24,
             minHeight: i === book.hadiths.length - 1 ? height : undefined,

@@ -1,6 +1,8 @@
+export const readerStyles = `
 :root {
   --ease: cubic-bezier(0.22, 0.68, 0.32, 1);
 }
+button:focus-visible,
 [role="button"]:focus-visible,
 a:focus-visible {
   outline: 2px solid #9b844b;
@@ -35,15 +37,11 @@ a:focus-visible {
   }
   body[data-ready] [data-part="bookmark"] :is(svg, path) {
     transition:
-      transform 150ms var(--ease),
       stroke 150ms var(--ease),
       fill 150ms var(--ease);
   }
   [data-part="bookmark"] [fill="none"] {
     fill: transparent;
-  }
-  [data-part="bookmark"][aria-pressed="true"] svg {
-    transform: scale(1.1);
   }
   [data-part="backdrop"] {
     animation: shade-in 220ms var(--ease);
@@ -83,3 +81,4 @@ a:focus-visible {
     transform: translateY(28px);
   }
 }
+`;

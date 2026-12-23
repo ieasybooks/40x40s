@@ -31,8 +31,13 @@ export function useRouteFade(path: string, ready: boolean) {
   // Enable color transitions after restoring the saved theme on the first render.
   useEffect(() => {
     if (!web || !ready) return;
-    document.body.dataset.ready = "true";
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        document.body.dataset.ready = "true";
+      });
+    });
     return () => {
+      cancelAnimationFrame(frame);
       delete document.body.dataset.ready;
     };
   }, [ready]);

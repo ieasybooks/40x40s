@@ -107,6 +107,7 @@ test("support pages, category filter and book-scoped search", async ({ page }) =
   await tap("البحث");
   await tap("تحديد الكتاب");
   await tap("الأربعون القلبية");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.getByRole("textbox").fill("١٤");
   await expect(button(page, "الأربعون القلبية · الحديث ١٤")).toBeVisible();
   await expect(page.getByText("النتائج · ١", { exact: true })).toBeVisible();

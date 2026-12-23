@@ -23,18 +23,26 @@ function metadata(path: string, library: Library, lang: Language) {
         description: passage.hadith.matn,
       };
   }
-  return { title: brand, description };
+  if (path === "/") return { title: brand, description };
 }
 
 export function WebHead({ path, library }: { path: string; library: Library }) {
-  const lang = path.startsWith("/en/") ? "en" : "ar";
-  const { title, description, page } = metadata(path, library, lang);
-  const text = description.trim().replace(/\s+/g, " ");
-  const excerpt = text.length > 175 ? text.slice(0, 175).replace(/\s+\S*$/, "") + "…" : text;
+  const meta = metadata(path, library, path.startsWith("/en/") ? "en" : "ar");
+  const lang = meta?.page && path.startsWith("/en/") ? "en" : "ar";
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "en" ? "ltr" : "rtl";
   }, [lang]);
+  if (!meta)
+    return (
+      <>
+        <title>{`الصفحة غير موجودة · ${brand}`}</title>
+        <meta name="robots" content="noindex" />
+      </>
+    );
+  const { title, description, page } = meta;
+  const text = description.trim().replace(/\s+/g, " ");
+  const excerpt = text.length > 175 ? text.slice(0, 175).replace(/\s+\S*$/, "") + "…" : text;
   return (
     <>
       <title>{title}</title>

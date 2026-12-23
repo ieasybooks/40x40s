@@ -70,7 +70,6 @@ export function Tap({ label, hint, onPress, disabled, selected, children, style,
   return (
     <Pressable
       {...(part ? webPart(part) : {})}
-      {...(Platform.OS === "web" && selected !== undefined ? { "aria-pressed": selected } : {})}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint={hint}

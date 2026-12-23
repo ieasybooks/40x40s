@@ -74,11 +74,11 @@ function Reader({
     setIndex(i);
     setReader((r) => remember(r, { book, hadith: book.hadiths[i]! }));
   };
-  const jump = (i: number) => {
+  const jump = (i: number, smooth = false) => {
     if (single) router.replace(hadithPath(book.hadiths[i]!.id));
     else {
       select(i);
-      scroll.current(i, Math.abs(i - index) === 1);
+      scroll.current(i, smooth);
     }
   };
   const keep = () => setReader((r) => remember(r, { book, hadith: current }));
@@ -144,7 +144,7 @@ function Reader({
         />
       )}
       <View style={{ ...spread, minHeight: 64, paddingHorizontal: 16, borderTopWidth: 1, borderColor: c.line }}>
-        <Tap label="الحديث السابق" onPress={() => jump(index - 1)} disabled={!index} style={{ ...row, minHeight: 44, gap: 4 }}>
+        <Tap label="الحديث السابق" onPress={() => jump(index - 1, true)} disabled={!index} style={{ ...row, minHeight: 44, gap: 4 }}>
           <ChevronRight size={18} color={c.ink} />
           <T kind="action" tone="ink">
             السابق
@@ -160,7 +160,12 @@ function Reader({
           </T>
           <ChevronDown size={16} color={c.muted} />
         </Tap>
-        <Tap label="الحديث التالي" disabled={index === last} onPress={() => jump(index + 1)} style={{ ...row, minHeight: 44, gap: 4 }}>
+        <Tap
+          label="الحديث التالي"
+          disabled={index === last}
+          onPress={() => jump(index + 1, true)}
+          style={{ ...row, minHeight: 44, gap: 4 }}
+        >
           <T kind="action" tone="ink">
             التالي
           </T>

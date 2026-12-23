@@ -31,9 +31,10 @@ const english: TextStyle = {
 
 function Paragraph({ text, lang }: { text: string; lang: Language }) {
   const c = usePalette();
+  const parts = runs(text, lang);
   return (
-    <T selectable style={lang === "en" && english}>
-      {runs(text, lang).map(({ text, href }, i) => {
+    <T selectable={web || !parts.some((part) => part.href)} style={lang === "en" && english}>
+      {parts.map(({ text, href }, i) => {
         if (!href) return text;
         if (!href.startsWith("/")) return <External key={i} label={text} url={href} lang={lang} />;
         return (
@@ -54,7 +55,7 @@ function AboutNote({ lang }: { lang: Language }) {
   return (
     <T kind="small" tone="muted" style={en && english}>
       {en ? `${library.books.length} books · ${count} entries` : `الكتب ${digits(library.books.length)} · الأحاديث ${digits(count)}`}
-      {version && (en ? " · Version " : " · الإصدار ") + version}
+      {version && (en ? " · Version " + version : " · الإصدار " + version.replace(/\d/g, (d) => digits(Number(d))))}
     </T>
   );
 }
@@ -132,7 +133,7 @@ export function Info({ page, lang = "ar" }: { page: PageName; lang?: Language })
           </View>
         ))}
         {page === "about" && !web && (
-          <T selectable style={en && english}>
+          <T style={en && english}>
             <External label={en ? "40x40s on the web" : brand + " على الويب"} url={SITE} lang={lang} />
           </T>
         )}

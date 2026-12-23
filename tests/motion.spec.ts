@@ -98,10 +98,32 @@ test("reduced motion skips transitions and scrolls straight to the selected pass
   await reader.aligned(257);
   expect(await reader.movedThrough()).toBe(false);
   await button(page, "حفظ الحديث ٢").click();
-  await expect(button(page, "إزالة الحديث ٢ من المحفوظات")).toHaveAttribute("aria-pressed", "true");
+  await expect(button(page, "إزالة الحديث ٢ من المحفوظات")).toBeVisible();
   await button(page, "إعدادات القراءة").click();
   await button(page, "ليلي").click();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   expect(await effects.jsonValue()).toEqual([]);
+});
+
+test("opening a long chain keeps the next passage aligned", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("reader.v1", JSON.stringify({ collapseChains: true })));
+  await page.goto("/book/1");
+  const reader = await trackReader(page);
+  await button(page, "عرض السند للحديث ١").click();
+  await button(page, "الحديث التالي").click();
+  await reader.aligned(2);
+  await expect(button(page, "الحديث ٢، فتح فهرس الكتاب")).toBeVisible();
+});
+
+test("the restored night theme is in place before color transitions start", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.addInitScript(() => {
+    document.addEventListener("transitionstart", (event) => {
+      if (event.propertyName === "background-color") sessionStorage.setItem("initialFade", "yes");
+    });
+  });
+  await page.goto("/");
+  await page.locator("body[data-ready]").waitFor();
+  expect(await page.evaluate(() => sessionStorage.getItem("initialFade"))).toBeNull();
 });

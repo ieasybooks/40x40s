@@ -18,11 +18,7 @@ function finish(path: string, marker: string) {
   if (!html.slice(head.length).includes(marker)) throw new Error("Wrong or missing rendered content at " + path);
   if (!head.includes(`<link rel="canonical" href="${SITE + path}"/>`) || !head.includes('<meta property="og:description"'))
     throw new Error("Missing page metadata at " + path);
-  if (path.startsWith("/en/")) {
-    const output = html.replace('<html dir="rtl" lang="ar">', '<html dir="ltr" lang="en">');
-    if (!output.includes('<html dir="ltr" lang="en">')) throw new Error("Wrong document language at " + path);
-    write(file, output);
-  }
+  if (path.startsWith("/en/") && !head.includes('<html dir="ltr" lang="en">')) throw new Error("Wrong document language at " + path);
   routes.push(path);
 }
 if (read(CONTENT_PATH) !== JSON.stringify(published(library))) throw new Error("Library differs from bundle");
