@@ -292,6 +292,8 @@ jobs:
         run: |
           set -euo pipefail
           SHA256=$(bun -e 'import { apkCertificate } from "./scripts/app-links"; console.log(apkCertificate)')
+          [[ $SHA256 =~ ^([0-9A-F]{2}:){31}[0-9A-F]{2}$ ]] ||
+            { echo "::error::Expected the full SHA-256 fingerprint of the Android upload certificate."; exit 1; }
           name=$(./node_modules/.bin/ieasybooks-release release-info --app apps/app | jq -r '"40x40s-\(.version)-\(.androidVersionCode)"')
           mkdir -p build/release
           cp apps/app/android/app/build/outputs/bundle/release/app-release.aab "build/release/$name.aab"

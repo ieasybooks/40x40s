@@ -37,7 +37,7 @@ The web build derives the Apple association file from the Android HTTPS paths, A
 
 Android’s `/.well-known/assetlinks.json` includes the certificate that the release workflow checks on the signed APK. For Google Play installs, add the **app signing certificate** from Play Console to the repository Actions variable `ANDROID_CERT_SHA256`. Supply colon-separated hexadecimal bytes, with commas between certificates. Keep previous signing certificates during rotation. Never publish a debug certificate.
 
-After changing an Actions variable, deploy a new commit on main. Re-running the live commit only verifies its files.
+After changing an Actions variable, deploy a new commit on main. Re-running the live commit skips the upload and fails verification if the new settings change the exported files.
 
 ## Release please and Vault
 
