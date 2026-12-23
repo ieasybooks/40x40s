@@ -47,8 +47,8 @@ for (let attempt = 1; ; attempt++) {
     console.log(`${SITE} serves this build, including the library, shared links and app associations.`);
     break;
   } catch (error) {
-    if (attempt >= 6) throw error;
+    if (attempt >= 12) throw error;
     console.warn(String(error));
-    await delay(5000);
+    await delay(10_000);
   }
 }
