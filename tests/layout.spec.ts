@@ -27,6 +27,7 @@ for (const [width, height] of [
     await expect(page.getByTestId("matn-269")).toBeInViewport();
     await button(page, "رجوع").click();
     if (width < 900) {
+      await expect(page.getByTestId("books").locator('[aria-current="true"]')).toHaveCount(0);
       await expect(button(page, "متابعة القراءة في الأربعون القلبية")).toBeVisible();
     } else {
       await expect(button(page, "الأربعون القلبية")).toHaveAttribute("aria-current", "true");

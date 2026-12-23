@@ -1,7 +1,14 @@
 import { day, night } from "@forties/design";
 
-const palette = (c: typeof day) =>
-  `--paper:${c.paper};--panel:${c.panel};--ink:${c.ink};--text:${c.primary};--muted:${c.muted};--line:${c.line};`;
+const palette = (c: typeof day) => `
+  --paper: ${c.paper};
+  --panel: ${c.panel};
+  --ink: ${c.ink};
+  --text: ${c.primary};
+  --muted: ${c.muted};
+  --line: ${c.line};
+  --hover-opacity: ${c === night ? 0.07 : 0.055};
+`;
 
 export const easeOut = "cubic-bezier(0.22, 1, 0.36, 1)";
 export const readerStyles = `
@@ -36,8 +43,10 @@ a:focus-visible { outline-offset: 2px; }
     background: var(--ink);
     opacity: 0;
   }
+  [role="button"][data-part="resume"]::after { background: ${day.onGreen}; }
+  [role="button"][data-part="send"]::after { background: var(--paper); }
   [role="button"]:not([aria-current="true"]):hover::after {
-    opacity: 0.055;
+    opacity: var(--hover-opacity);
   }
 }
 @media (prefers-reduced-motion: no-preference) {

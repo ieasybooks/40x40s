@@ -107,7 +107,7 @@ export function Books() {
             style={{
               flex: 1,
               borderTopWidth: i ? 1 : 0,
-              borderColor: c.line,
+              borderColor: current === b.id || current === books[i - 1]?.id ? "transparent" : c.line,
               minHeight: 84,
               justifyContent: "center",
               paddingVertical: 12,
@@ -121,7 +121,7 @@ export function Books() {
               <T kind="small" tone="secondary" style={{ flex: 1 }}>
                 {b.shortAuthor ?? b.author}
               </T>
-              <T tone="muted" kind="small">
+              <T tone={current === b.id ? "secondary" : "muted"} kind="small">
                 {digits(b.hadiths.length)} حديثًا
               </T>
             </View>
