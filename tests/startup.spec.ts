@@ -1,4 +1,4 @@
-import { beforeExpo, button, expect, test } from "./app";
+import { beforeExpo, button, expect, test, whileLoading } from "./app";
 import { day, night } from "@forties/design";
 import type { Page } from "@playwright/test";
 
@@ -79,22 +79,29 @@ test("the saved hadith is the first visible passage on desktop", async ({ page }
 
 test("a book measures the saved passage after the Arabic font loads", async ({ page }) => {
   await rememberAndTrackFirstPassage(page);
-  let release!: () => void;
-  const held = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  await page.route("**/Kitab-Regular*.ttf", async (route) => {
-    await held;
-    await route.fallback();
-  });
-  try {
+  await whileLoading(page, "**/Kitab-Regular*.ttf", async () => {
     await page.goto("/book/8", { waitUntil: "domcontentloaded" });
     await expect(page.getByTestId("continuous")).toBeHidden();
-  } finally {
-    release();
-  }
+  });
   await expect(page.getByTestId("matn-269")).toBeInViewport();
   await expect.poll(() => page.evaluate(() => sessionStorage.getItem("first-passage"))).toBe("entry-269");
+});
+
+test("a stalled font cannot move text once the reader is visible", async ({ page }) => {
+  await rememberAndTrackFirstPassage(page);
+  const passage = page.getByTestId("matn-269");
+  const layout = () =>
+    passage.evaluate((node) => ({
+      font: getComputedStyle(node).fontFamily,
+      box: node.getBoundingClientRect().toJSON(),
+    }));
+  const before = await whileLoading(page, "**/Kitab-Regular*.ttf", async () => {
+    await page.goto("/book/8", { waitUntil: "domcontentloaded" });
+    await expect(passage).toBeInViewport();
+    return layout();
+  });
+  await page.evaluate(() => document.fonts.ready);
+  expect(await layout()).toEqual(before);
 });
 
 test("a failed app script still leaves the book readable", async ({ page }) => {

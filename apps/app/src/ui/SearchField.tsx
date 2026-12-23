@@ -1,4 +1,4 @@
-import { fonts } from "@forties/design";
+import { fonts } from "../lib/display";
 import { Search, X } from "lucide-react-native";
 import { type ComponentRef, type RefObject, useRef, useState } from "react";
 import { TextInput, View } from "react-native";

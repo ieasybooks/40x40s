@@ -12,7 +12,7 @@ export const readerStyles = `
 html[data-theme="night"] { ${palette(night)} }
 html, body { background: var(--paper); height: 100%; overflow: hidden; }
 #root { height: 100%; height: 100dvh; display: flex; flex: 1; }
-html[data-typesetting] #root { visibility: hidden; }
+html[data-typesetting] #root, html[data-typesetting] #app-banner { visibility: hidden; }
 * { scrollbar-width: thin; scrollbar-color: #797b742e transparent; }
 @media (min-width: ${wideWidth}px) {
   [data-part="page"], [data-part="home-reader"] { max-width: none !important; }

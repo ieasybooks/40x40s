@@ -1,7 +1,8 @@
 import { bannerScript } from "./links";
+import { fonts } from "../../lib/display";
 
 export const bannerStyles = `
-  #app-banner { display: none; font: 14px/1.55 Readex, system-ui, sans-serif; }
+  #app-banner { display: none; font: 14px/1.55 ${fonts.ui}, system-ui, sans-serif; }
   html[data-app-banner] #app-banner {
     box-sizing: border-box; position: fixed; inset: 0 0 auto; height: 60px; z-index: 10;
     display: flex; align-items: center; gap: 8px; padding-inline: 4px 16px;
@@ -52,18 +53,18 @@ export function AppBanner() {
 export const storeStyles = `
   #stores {
     flex: 1; min-height: 0; overflow-y: auto; pointer-events: auto; color: var(--text); background: var(--paper);
-    font: 16px/1.8 Readex, system-ui, sans-serif;
+    font: 16px/1.8 ${fonts.ui}, system-ui, sans-serif;
   }
   #stores:lang(en) { font-family: system-ui, sans-serif; }
   #stores nav { display: flex; justify-content: space-between; padding: 8px 20px; border-bottom: 1px solid var(--line); }
   #stores a { color: var(--ink); }
   #stores nav a { display: grid; align-items: center; min-height: 44px; }
-  #stores a:lang(ar) { font-family: Readex, system-ui, sans-serif; }
+  #stores a:lang(ar) { font-family: ${fonts.ui}, system-ui, sans-serif; }
   #stores a:lang(en) { font-family: system-ui, sans-serif; }
   #stores section { max-width: 480px; margin: auto; padding: clamp(32px,10vh,112px) 24px; }
   #stores .listing { display: grid; justify-items: center; text-align: center; gap: 16px; }
   #stores .listing > img { border-radius: 18px; }
-  #stores h1 { color: var(--ink); font: 32px/1.3 Naskh,serif; }
+  #stores h1 { color: var(--ink); font: 32px/1.3 ${fonts.title},serif; }
   #stores:lang(en) h1 { font: 600 26px/1.4 system-ui,sans-serif; }
   #stores p, #stores h1 { margin: 0; text-wrap: balance; }
   #stores .badges { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-block: 8px; }

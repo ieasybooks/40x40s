@@ -1,11 +1,16 @@
-import { day, fonts, night } from "@forties/design";
-import type { DimensionValue } from "react-native";
+import { day, fonts as families, night } from "@forties/design";
+import { Platform, type DimensionValue } from "react-native";
 
 export const readerKey = "reader.v1";
 export const wideWidth = 900;
 export const compactWidth = 370;
 export const compactGutter = 16;
 export const regularGutter = 20;
+
+function family(name: string) {
+  return Platform.OS === "web" ? `var(--font-${name}, ${name})` : name;
+}
+export const fonts = { ui: family(families.ui), title: family(families.title), body: family(families.body) };
 
 // CSS supplies the width while React is hydrating the same document on phones and desktops.
 export function webGutter(offset = 0) {
@@ -28,18 +33,24 @@ export function initialFonts() {
 }
 
 // Expo registers the font faces in the static document. WebKit can hold document.fonts.ready
-// until deferred scripts load, so request the three faces as soon as the HTML has been parsed.
+// until deferred scripts load. Keep a system fallback for any face still missing at first paint
+// so a late download can't rewrap the text underneath a reader.
 export const beforePaint = `(function () {
   var html = document.documentElement;
-  if (document.fonts && document.fonts.load) {
+  if (document.fonts && document.fonts.load && document.fonts.check) {
     html.dataset.typesetting = "";
+    var faces = ${JSON.stringify(Object.values(families))};
     window.fortiesFonts = new Promise(function (resolve) {
       document.addEventListener("readystatechange", function () {
-        var faces = ${JSON.stringify(Object.values(fonts))};
+        setTimeout(resolve, 1500);
         Promise.allSettled(faces.map(function (face) { return document.fonts.load("16px " + face); })).then(resolve);
       }, { once: true });
-      setTimeout(resolve, 3000);
-    }).then(function () { delete html.dataset.typesetting; });
+    }).then(function () {
+      faces.forEach(function (face) {
+        if (!document.fonts.check("16px " + face)) html.style.setProperty("--font-" + face, "system-ui");
+      });
+      delete html.dataset.typesetting;
+    });
   }
   var reader;
   try { reader = JSON.parse(localStorage.getItem("${readerKey}")); } catch {}

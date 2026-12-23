@@ -1,5 +1,5 @@
 import type { ActionPanel } from "./Actions";
-import { fonts } from "@forties/design";
+import { fonts } from "../../lib/display";
 import { digits, headings, toggleBookmark, type Hadith } from "@forties/library";
 import { Bookmark, ChevronDown, ChevronUp, Ellipsis, Share2 } from "lucide-react-native";
 import { useState } from "react";

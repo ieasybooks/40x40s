@@ -1,4 +1,5 @@
-import { brand, fonts } from "@forties/design";
+import { brand } from "@forties/design";
+import { fonts } from "../lib/display";
 import { digits, SITE } from "@forties/library";
 import Constants from "expo-constants";
 import { Link, router } from "expo-router";

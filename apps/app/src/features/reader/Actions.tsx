@@ -1,4 +1,4 @@
-import { fonts } from "@forties/design";
+import { fonts } from "../../lib/display";
 import { correction, email, reasons, reference, type Edition, type Hadith, type Passage, type Reason } from "@forties/library";
 import * as Clipboard from "expo-clipboard";
 import { BookOpen, Copy, Flag, Link2, Mail, Share2 } from "lucide-react-native";

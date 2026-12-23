@@ -1,4 +1,4 @@
-import { fonts } from "@forties/design";
+import { fonts } from "../lib/display";
 import { Check, ChevronRight, type LucideIcon } from "lucide-react-native";
 import { router } from "expo-router";
 import { type ComponentRef, type ReactNode, type Ref, useId } from "react";
