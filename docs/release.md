@@ -14,6 +14,8 @@ Native builds include the entire collection. At launch, a device takes the newes
 
 The site origin is `https://40x40s.com`. The web export is in `apps/app/dist`. A web deploy includes the library. Publishing here is independent of any editing tools.
 
+The store links to [support](https://40x40s.com/support) and [privacy](https://40x40s.com/privacy). These pages, [terms](https://40x40s.com/terms) and [about](https://40x40s.com/about) also have English versions under `/en/`. Keep both languages in [the page texts](../apps/app/src/features/infoContent.ts) in sync and update the date on each policy or terms change.
+
 [Release please](../.github/workflows/release-please.yml) runs [the checks](../.github/workflows/check.yml) on every main push. A passing commit pushed or merged by `AliOsm` goes to [Release web](../.github/workflows/web.yml). For another author’s push, Ali can run **Release web** manually on main once the commit has a successful **Checks** status.
 
 Deployments run one at a time. Each Worker version records the full Git SHA as its message. The workflow compares that commit with its candidate, skips older commits, rechecks the same one and refuses divergent history. Before uploading, it checks the live content revision, permanent links and Android association. Afterwards, `bun run web:verify` compares the production pages, library, sitemap and association files with the export and checks the `www` redirect and 404 response.

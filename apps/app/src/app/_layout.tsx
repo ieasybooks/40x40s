@@ -7,6 +7,7 @@ import { useEffect } from "react";
 import * as SplashScreen from "expo-splash-screen";
 import { Platform, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { WebHead } from "../features/WebHead";
 import { Library } from "../features/library/Library";
 import { SessionProvider, usePalette, useSession } from "../lib/session";
 import { useRouteFade } from "../ui/motion";
@@ -32,13 +33,15 @@ export default function Layout() {
 }
 function Screens() {
   const c = usePalette(),
-    { wide, ready } = useSession();
-  const layer = useRouteFade(usePathname(), ready);
+    { wide, ready, library } = useSession();
+  const path = usePathname();
+  const layer = useRouteFade(path, ready);
   useEffect(() => {
     if (ready && Platform.OS !== "web") SplashScreen.hide();
   }, [ready]);
   return (
     <SafeAreaView {...rtl} style={{ ...direction, flex: 1, backgroundColor: c.paper }}>
+      {Platform.OS === "web" && <WebHead path={path} library={library} />}
       <StatusBar style={c === night ? "light" : "dark"} />
       <LocaleProvider direction="rtl">
         <View

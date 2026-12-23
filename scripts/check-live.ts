@@ -1,10 +1,12 @@
 import { CONTENT_PATH, SITE, bookPath, hadithPath } from "@forties/library";
 import { readFile } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
+import { languages, pageNames, pagePath } from "../apps/app/src/features/infoContent";
 
 const dist = new URL("../apps/app/dist/", import.meta.url);
 const book = bookPath(8);
 const passage = hadithPath(269);
+const information = pageNames.flatMap((page) => languages.map((lang) => pagePath(page, lang)));
 const www = new URL(passage + "?from=share", SITE);
 www.hostname = "www." + www.hostname;
 
@@ -28,7 +30,7 @@ async function verify() {
   await Promise.all([
     matches("/", "index.html", "text/html"),
     matches("/reader.css", "reader.css", "text/css"),
-    ...[book, passage, "/about", "/support", "/privacy", "/terms"].map((path) => matches(path, path.slice(1) + ".html", "text/html")),
+    ...[book, passage, ...information].map((path) => matches(path, path.slice(1) + ".html", "text/html")),
     ...[CONTENT_PATH, "/.well-known/apple-app-site-association", "/.well-known/assetlinks.json"].map((path) =>
       matches(path, path.slice(1), "application/json"),
     ),

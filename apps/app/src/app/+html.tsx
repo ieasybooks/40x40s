@@ -1,7 +1,6 @@
-import { description } from "../features/infoContent";
 import { ScrollViewStyleReset, useServerDocumentContext } from "expo-router/html";
 import type { ReactNode } from "react";
-import { brand, day, night } from "@forties/design";
+import { day, night } from "@forties/design";
 
 export default function Document({ children }: { children: ReactNode }) {
   const { htmlAttributes, bodyAttributes, headNodes, bodyNodes } = useServerDocumentContext();
@@ -12,8 +11,6 @@ export default function Document({ children }: { children: ReactNode }) {
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <meta name="theme-color" media="(prefers-color-scheme: light)" content={day.paper} />
         <meta name="theme-color" media="(prefers-color-scheme: dark)" content={night.paper} />
-        <meta name="description" content={description} />
-        <title>{brand}</title>
         <ScrollViewStyleReset />
         <link rel="stylesheet" href="/reader.css" />
         <style

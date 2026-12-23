@@ -1,9 +1,8 @@
-import { SITE, bookPath, hadithPath, catalog, digits, CONTENT_PATH, published } from "@forties/library";
-import { brand } from "@forties/design";
+import { SITE, bookPath, hadithPath, catalog, CONTENT_PATH, published } from "@forties/library";
 import { readFileSync, writeFileSync, copyFileSync, mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { expo } from "../apps/app/app.json";
-import { description, pages } from "../apps/app/src/features/infoContent";
+import { languages, pageNames, pagePath, pages } from "../apps/app/src/features/infoContent";
 import source from "../content/library.json";
 
 const root = resolve(import.meta.dir, "../apps/app/dist");
@@ -12,35 +11,29 @@ const read = (path: string) => readFileSync(root + path, "utf8");
 const write = (path: string, value: string) => writeFileSync(root + path, value);
 const xml = (s: string) => s.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const routes: string[] = [];
-function finish(path: string, title: string, marker: string, summary: string) {
+function finish(path: string, marker: string) {
   const file = (path === "/" ? "/index" : path) + ".html";
   const html = read(file);
-  if (!html.includes(marker)) throw new Error("Wrong or missing rendered content at " + path);
-  const address = SITE + path;
-  const label = xml(path === "/" ? brand : title + " · " + brand);
-  const text = summary.trim().replace(/\s+/g, " ");
-  const excerpt = xml(text.length > 175 ? text.slice(0, 175).replace(/\s+\S*$/, "") + "…" : text);
-  const head = [
-    `<title>${label}</title>`,
-    `<link rel="canonical" href="${address}"/>`,
-    `<meta name="description" content="${excerpt}"/>`,
-    `<meta property="og:title" content="${label}"/>`,
-    `<meta property="og:description" content="${excerpt}"/>`,
-    `<meta property="og:url" content="${address}"/>`,
-    `<meta property="og:image" content="${SITE}/icon.png"/>`,
-  ].join("");
-  const output = html.replace(/<meta name="description"[^>]*\/>/, "").replace(/<title>[^<]*<\/title>/, () => head);
-  if (!output.includes(head)) throw new Error("Missing page metadata at " + path);
-  write(file, output);
+  const head = html.slice(0, html.indexOf("</head>"));
+  if (!html.slice(head.length).includes(marker)) throw new Error("Wrong or missing rendered content at " + path);
+  if (!head.includes(`<link rel="canonical" href="${SITE + path}"/>`) || !head.includes('<meta property="og:description"'))
+    throw new Error("Missing page metadata at " + path);
+  if (path.startsWith("/en/")) {
+    const output = html.replace('<html dir="rtl" lang="ar">', '<html dir="ltr" lang="en">');
+    if (!output.includes('<html dir="ltr" lang="en">')) throw new Error("Wrong document language at " + path);
+    write(file, output);
+  }
   routes.push(path);
 }
 if (read(CONTENT_PATH) !== JSON.stringify(published(library))) throw new Error("Library differs from bundle");
 copyFileSync(resolve(import.meta.dir, "../apps/app", expo.icon), root + "/icon.png");
-finish("/", brand, "books", description);
-for (const [path, page] of Object.entries(pages)) finish("/" + path, page.title, page.title, page.body[0]!);
+finish("/", "books");
+for (const page of pageNames) {
+  for (const lang of languages) finish(pagePath(page, lang), xml(pages[page][lang].title));
+}
 for (const b of library.books) {
-  finish(bookPath(b.id), b.title, "entry-" + b.hadiths[0]!.id + '"', [b.title, b.author, ...b.topics].join(" · "));
-  for (const h of b.hadiths) finish(hadithPath(h.id), b.title + " · الحديث " + digits(h.number), "matn-" + h.id + '"', h.matn);
+  finish(bookPath(b.id), "entry-" + b.hadiths[0]!.id + '"');
+  for (const h of b.hadiths) finish(hadithPath(h.id), "matn-" + h.id + '"');
 }
 copyFileSync(root + "/+not-found.html", root + "/404.html");
 write(
