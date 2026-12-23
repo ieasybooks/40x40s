@@ -89,15 +89,20 @@ test("an empty book filter can be widened without losing the query or the bookma
   await tap("البحث");
   const field = page.getByRole("textbox");
   await field.fill("ـَ");
-  await expect(button(page, "طلب العلم")).toBeVisible();
+  await tap("طلب العلم");
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue("طلب العلم");
   await tap("تحديد الكتاب");
   await tap("الأربعون القلبية");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await field.fill("٤٣");
+  await expect(page.locator('[aria-live="polite"]')).toHaveText("النتائج · ٠");
   await tap("البحث في كل الكتب");
+  await expect(field).toBeFocused();
   await expect(field).toHaveValue("٤٣");
   const match = "الأربعون في السيرة النبوية · الحديث ٤٣";
   const result = button(page, match);
+  await expect(result).toContainText(match);
   await expect(result).toHaveAccessibleDescription(/\S/);
   await tap(match);
   await tap("حفظ الحديث");
@@ -110,6 +115,7 @@ test("an empty book filter can be widened without losing the query or the bookma
   await tap("الأربعون القلبية");
   await tap("إظهار كل المحفوظات");
   await expect(result).toBeVisible();
+  await expect(button(page, "تحديد الكتاب")).toBeFocused();
 });
 test("a focused number resumes the original book without a duplicate screen", async ({ page }) => {
   const tap = (name: string) => button(page, name).click();

@@ -12,17 +12,19 @@ export default function NotFound() {
       <T tone="secondary" style={{ textAlign: "center" }}>
         يمكنك العثور على الكتاب أو الحديث بالبحث في المكتبة.
       </T>
-      <T style={{ paddingVertical: 8 }}>
-        {Platform.OS === "web" ? (
+      {Platform.OS === "web" ? (
+        <T style={{ paddingVertical: 8 }}>
           <a href="/" style={{ color: c.ink, pointerEvents: "auto" }}>
             العودة إلى المكتبة
           </a>
-        ) : (
-          <Link href="/" replace style={{ color: c.ink, textDecorationLine: "underline" }}>
+        </T>
+      ) : (
+        <Link href="/" replace asChild>
+          <T tone="ink" style={{ padding: 12, textDecorationLine: "underline" }}>
             العودة إلى المكتبة
-          </Link>
-        )}
-      </T>
+          </T>
+        </Link>
+      )}
     </View>
   );
 }

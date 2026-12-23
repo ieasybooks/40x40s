@@ -141,6 +141,7 @@ test("desktop app pages have local badges and QR codes without another banner", 
   for (const lang of ["ar", "en"]) {
     const path = lang === "en" ? "/en/app" : "/app";
     await page.goto(lang === "en" ? "/en/about" : "/about");
+    await expect(button(page, "المكتبة")).toBeVisible();
     await page.getByRole("link", { name: lang === "en" ? "Get the mobile app" : "تنزيل تطبيق الموسوعة" }).click();
     await expect(page).toHaveURL(SITE + path);
     await expect(page.locator("#app-banner,meta[name=apple-itunes-app]")).toHaveCount(0);

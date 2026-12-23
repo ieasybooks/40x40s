@@ -1,16 +1,23 @@
 import { fonts } from "@forties/design";
 import { Search, X } from "lucide-react-native";
-import { type ComponentRef, useRef, useState } from "react";
+import { type ComponentRef, type RefObject, useRef, useState } from "react";
 import { TextInput, View } from "react-native";
 import { usePalette } from "../lib/session";
 import { icon, IconButton, row, rtl } from "./common";
 import { webPart } from "./motion";
 
-type SearchProps = { label: string; placeholder?: string; value: string; onChange: (value: string) => void };
+type SearchProps = {
+  label: string;
+  placeholder?: string;
+  value: string;
+  onChange: (value: string) => void;
+  inputRef?: RefObject<ComponentRef<typeof TextInput> | null>;
+};
 
-export function SearchField({ label, placeholder = label, value, onChange }: SearchProps) {
+export function SearchField({ label, placeholder = label, value, onChange, inputRef }: SearchProps) {
   const c = usePalette();
-  const input = useRef<ComponentRef<typeof TextInput>>(null);
+  const local = useRef<ComponentRef<typeof TextInput>>(null);
+  const input = inputRef ?? local;
   const [focused, setFocused] = useState(false);
   return (
     <View

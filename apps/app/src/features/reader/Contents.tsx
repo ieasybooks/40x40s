@@ -40,7 +40,6 @@ export function Contents({ book, index, jump }: { book: Book; index: number; jum
           <Tap
             label={"الحديث " + digits(hadith.number)}
             hint={title ?? hadith.matn.split(/\s+/).slice(0, 12).join(" ")}
-            describedBy={"index-" + hadith.id}
             onPress={() => jump(i)}
             current={index === i}
             style={{
@@ -57,7 +56,7 @@ export function Contents({ book, index, jump }: { book: Book; index: number; jum
             <T kind="action" tone="ink" style={{ minWidth: 24, textAlign: "center" }}>
               {digits(hadith.number)}
             </T>
-            <T nativeID={"index-" + hadith.id} kind="quote" numberOfLines={2} style={{ flex: 1, fontSize: 18, lineHeight: 32 }}>
+            <T kind="quote" numberOfLines={2} style={{ flex: 1, fontSize: 18, lineHeight: 32 }}>
               {title ?? hadith.matn}
             </T>
           </Tap>

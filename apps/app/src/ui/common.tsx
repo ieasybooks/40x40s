@@ -1,7 +1,7 @@
 import { fonts } from "@forties/design";
 import { Check, ChevronRight, type LucideIcon } from "lucide-react-native";
 import { router } from "expo-router";
-import { type ReactNode } from "react";
+import { type ComponentRef, type ReactNode, type Ref, useId } from "react";
 import { Platform, Pressable, Text, type TextProps, type StyleProp, type ViewStyle } from "react-native";
 import { webPart } from "./motion";
 import { usePalette } from "../lib/session";
@@ -48,7 +48,7 @@ export function T({ kind = "body", tone = "primary", style, ...props }: TextProp
 type Action = {
   label: string;
   hint?: string;
-  describedBy?: string;
+  ref?: Ref<ComponentRef<typeof Pressable>>;
   onPress: () => void;
   disabled?: boolean;
   selected?: boolean;
@@ -60,7 +60,7 @@ type Action = {
 export function Tap({
   label,
   hint,
-  describedBy,
+  ref,
   onPress,
   disabled,
   selected,
@@ -70,21 +70,33 @@ export function Tap({
   style,
   part,
 }: Action & { children: ReactNode }) {
+  const hintId = useId();
   return (
     <Pressable
+      ref={ref}
       {...(part ? webPart(part) : {})}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint={hint}
       accessibilityState={{ disabled, selected: selected ?? current, expanded }}
       {...(Platform.OS === "web"
-        ? { "aria-current": current || undefined, "aria-pressed": selected, "aria-expanded": expanded, "aria-describedby": describedBy }
+        ? {
+            "aria-current": current || undefined,
+            "aria-pressed": selected,
+            "aria-expanded": expanded,
+            "aria-describedby": hint ? hintId : undefined,
+          }
         : {})}
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [style, { opacity: disabled ? 0.34 : pressed ? 0.64 : 1 }]}
     >
       {children}
+      {Platform.OS === "web" && hint && (
+        <span id={hintId} hidden>
+          {hint}
+        </span>
+      )}
     </Pressable>
   );
 }

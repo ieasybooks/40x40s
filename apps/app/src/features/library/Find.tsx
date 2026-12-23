@@ -1,8 +1,8 @@
 import { bookPath, digits, findPassage, hadithPath, highlighted, normalize, searchIndex, type Result } from "@forties/library";
 import { router } from "expo-router";
 import { ArrowUpRight, Bookmark, ChevronDown, Search } from "lucide-react-native";
-import { useDeferredValue, useId, useMemo, useState } from "react";
-import { FlatList, ScrollView, Text, View } from "react-native";
+import { type ComponentRef, useDeferredValue, useMemo, useRef, useState } from "react";
+import { FlatList, Platform, type Pressable, ScrollView, Text, type TextInput, View } from "react-native";
 import { SearchField } from "../../ui/SearchField";
 import { Sheet } from "../../ui/Sheet";
 import { usePalette, useSession } from "../../lib/session";
@@ -36,7 +36,6 @@ function Hit({ result, query }: { result: Result; query: string }) {
   const { book, passage, excerpt } = result,
     c = usePalette();
   const label = passage ? `${book.title} · الحديث ${digits(passage.hadith.number)}` : book.title;
-  const id = useId();
   const parts = excerptTokens(excerpt, query);
   return (
     <Tap
@@ -47,16 +46,15 @@ function Hit({ result, query }: { result: Result; query: string }) {
         .split(/\s+/)
         .slice(0, 14)
         .join(" ")}
-      describedBy={id}
       onPress={() => router.push(passage ? hadithPath(passage.hadith.id) : bookPath(book.id))}
       style={{ ...row, gap: 12, paddingVertical: 16, borderBottomColor: c.line, borderBottomWidth: 1 }}
     >
       {!passage && <Cover id={book.id} />}
       <View style={{ flex: 1, gap: 4 }}>
         <T kind={passage ? "small" : "book"} tone={passage ? "ink" : "primary"}>
-          <Highlight parts={excerptTokens(label, query)} />
+          <Highlight parts={highlighted(label, query)} />
         </T>
-        <T nativeID={id} kind={passage ? "quote" : "small"} tone={passage ? "primary" : "secondary"} numberOfLines={3}>
+        <T kind={passage ? "quote" : "small"} tone={passage ? "primary" : "secondary"} numberOfLines={3}>
           <Highlight parts={parts} />
         </T>
       </View>
@@ -78,7 +76,7 @@ function EmptyResults({ saved, clearScope }: { saved: boolean; clearScope?: () =
   return (
     <View style={{ alignItems: "center", gap: 8, paddingVertical: 48, paddingHorizontal: 16 }}>
       <Icon {...icon} size={24} color={c.ink} />
-      <T accessibilityLiveRegion="polite" kind="title" style={{ textAlign: "center" }}>
+      <T kind="title" style={{ textAlign: "center" }}>
         {title}
       </T>
       {clearScope ? (
@@ -99,9 +97,15 @@ function EmptyResults({ saved, clearScope }: { saved: boolean; clearScope?: () =
 export function Find({ saved = false }: { saved?: boolean }) {
   const c = usePalette();
   const { library, reader, gutter } = useSession();
+  const field = useRef<ComponentRef<typeof TextInput>>(null);
+  const scopeButton = useRef<ComponentRef<typeof Pressable>>(null);
   const [input, setInput] = useState(""),
     [scope, setScope] = useState<number>(),
     [show, setShow] = useState(false);
+  function clearScope() {
+    setScope(undefined);
+    if (Platform.OS === "web") (saved ? scopeButton : field).current?.focus();
+  }
   const query = useDeferredValue(normalize(input));
   const search = useMemo(() => (saved ? undefined : searchIndex(library)), [library, saved]);
   const hits = useMemo(
@@ -116,20 +120,23 @@ export function Find({ saved = false }: { saved?: boolean }) {
   );
   return (
     <View style={{ flex: 1, paddingHorizontal: gutter }}>
-      {!saved && <SearchField label="البحث في الكتب والأحاديث" value={input} onChange={setInput} />}
+      {!saved && <SearchField inputRef={field} label="البحث في الكتب والأحاديث" value={input} onChange={setInput} />}
       {(!saved || !!scope || hits.length > 0) && (
         <View style={{ ...spread, minHeight: 48 }}>
-          <Tap label="تحديد الكتاب" onPress={() => setShow(true)} style={{ ...row, flexShrink: 1, gap: 4, minHeight: 44 }}>
+          <Tap
+            ref={scopeButton}
+            label="تحديد الكتاب"
+            onPress={() => setShow(true)}
+            style={{ ...row, flexShrink: 1, gap: 4, minHeight: 44 }}
+          >
             <T kind="small" tone="ink" style={{ flexShrink: 1 }}>
               {library.books.find((b) => b.id === scope)?.title ?? "كل الكتب"}
             </T>
             <ChevronDown {...icon} color={c.ink} />
           </Tap>
-          {hits.length > 0 && (
-            <T kind="small" tone="muted" accessibilityLiveRegion="polite">
-              {saved ? "المحفوظات" : "النتائج"} · {digits(hits.length)}
-            </T>
-          )}
+          <T kind="small" tone="muted" accessibilityLiveRegion="polite">
+            {saved || query ? (saved ? "المحفوظات" : "النتائج") + " · " + digits(hits.length) : ""}
+          </T>
         </View>
       )}
       {!saved && !query ? (
@@ -138,7 +145,15 @@ export function Find({ saved = false }: { saved?: boolean }) {
             اقتراحات البحث
           </T>
           {["طلب العلم", "حسن الخلق", "الصدقة", "النية"].map((term) => (
-            <Option label={term} key={term} onPress={() => setInput(term)} icon={ArrowUpRight} />
+            <Option
+              label={term}
+              key={term}
+              onPress={() => {
+                setInput(term);
+                if (Platform.OS === "web") field.current?.focus();
+              }}
+              icon={ArrowUpRight}
+            />
           ))}
         </ScrollView>
       ) : (
@@ -149,7 +164,7 @@ export function Find({ saved = false }: { saved?: boolean }) {
           testID="results"
           keyExtractor={(r) => (r.passage ? "h" + r.passage.hadith.id : "b" + r.book.id)}
           renderItem={({ item }) => <Hit result={item} query={query} />}
-          ListEmptyComponent={<EmptyResults saved={saved} clearScope={scope ? () => setScope(undefined) : undefined} />}
+          ListEmptyComponent={<EmptyResults saved={saved} clearScope={scope ? clearScope : undefined} />}
         />
       )}
       {show && (
