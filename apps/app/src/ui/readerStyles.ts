@@ -33,11 +33,11 @@ a:focus-visible { outline-offset: 2px; }
     inset: 0;
     border-radius: inherit;
     pointer-events: none;
-    background: #7b937d;
+    background: var(--ink);
     opacity: 0;
   }
-  [role="button"]:hover::after {
-    opacity: 0.13;
+  [role="button"]:not([aria-current="true"]):hover::after {
+    opacity: 0.055;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

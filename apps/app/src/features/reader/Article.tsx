@@ -5,7 +5,7 @@ import { Bookmark, ChevronDown, ChevronUp, Ellipsis, Share2 } from "lucide-react
 import { useState } from "react";
 import { View } from "react-native";
 import { usePalette, useSession } from "../../lib/session";
-import { icon, IconButton, readingSize, row, spread, T, Tap } from "../../ui/common";
+import { buttonInset, icon, IconButton, inlineButton, readingSize, row, spread, T, Tap } from "../../ui/common";
 
 type ArticleProps = { open: (action: ActionPanel) => void; hadith: Hadith; focus?: () => void; showChapter?: boolean };
 export function Article({ open, hadith: h, focus, showChapter = true }: ArticleProps) {
@@ -39,7 +39,11 @@ export function Article({ open, hadith: h, focus, showChapter = true }: ArticleP
   return (
     <View style={{ gap: 12, paddingTop: 16, paddingBottom: 16 }}>
       {focus ? (
-        <Tap label={"عرض الحديث " + digits(h.number)} onPress={focus} style={{ minHeight: 44, justifyContent: "center" }}>
+        <Tap
+          label={"عرض الحديث " + digits(h.number)}
+          onPress={focus}
+          style={{ ...buttonInset, marginHorizontal: -buttonInset.paddingHorizontal, minHeight: 44, justifyContent: "center" }}
+        >
           {heading}
         </Tap>
       ) : (
@@ -60,7 +64,7 @@ export function Article({ open, hadith: h, focus, showChapter = true }: ArticleP
           label={(expanded ? "طيّ السند" : "عرض السند") + (focus ? " للحديث" + suffix : "")}
           expanded={expanded}
           onPress={() => expand(!expanded)}
-          style={{ ...row, gap: 4, minHeight: 44, alignSelf: "flex-start" }}
+          style={{ ...inlineButton, marginStart: -inlineButton.paddingHorizontal, alignSelf: "flex-start" }}
         >
           <T kind="action" tone="ink">
             {expanded ? "طيّ السند" : "عرض السند"}

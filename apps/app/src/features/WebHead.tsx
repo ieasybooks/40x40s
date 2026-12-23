@@ -1,9 +1,10 @@
 import { brand, night } from "@forties/design";
-import { digits, findPassage, SITE, type Library } from "@forties/library";
+import { digits, SITE, type Library } from "@forties/library";
 import { useEffect } from "react";
 import { useUnstableGlobalHref } from "expo-router";
 import { description, languages, pageNames, pagePath, pages, type Language } from "./infoContent";
 import { usePalette } from "../lib/session";
+import { readingRoute } from "../lib/readingRoute";
 import { appPath, isAppPage, routeEvent } from "./stores/links";
 
 function metadata(path: string, library: Library, lang: Language) {
@@ -18,18 +19,11 @@ function metadata(path: string, library: Library, lang: Language) {
     const name = lang === "en" ? "40x40s" : brand;
     return { title: title.includes(name) ? title : title + " · " + name, description, page };
   }
-  const [, route, id] = path.split("/");
-  if (route === "book") {
-    const book = library.books.find((book) => book.id === Number(id));
-    if (book) return { title: book.title + " · " + brand, description: [book.title, book.author, ...book.topics].join(" · ") };
-  }
-  if (route === "hadith") {
-    const passage = findPassage(library, Number(id));
-    if (passage)
-      return {
-        title: passage.book.title + " · الحديث " + digits(passage.hadith.number) + " · " + brand,
-        description: passage.hadith.matn,
-      };
+  const target = readingRoute(path, library);
+  if (target) {
+    const { book, hadith } = target;
+    if (hadith) return { title: book.title + " · الحديث " + digits(hadith.number) + " · " + brand, description: hadith.matn };
+    return { title: book.title + " · " + brand, description: [book.title, book.author, ...book.topics].join(" · ") };
   }
   if (path === "/") return { title: brand, description };
 }

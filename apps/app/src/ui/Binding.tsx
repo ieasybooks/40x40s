@@ -56,7 +56,10 @@ const binding = [
 ];
 export function Cover({ id }: { id: number }) {
   return (
-    <View style={{ width: 40, height: 56, backgroundColor: binding[id % binding.length], borderRadius: 3, padding: 4, paddingStart: 8 }}>
+    <View
+      testID="book-cover"
+      style={{ width: 40, height: 56, backgroundColor: binding[id % binding.length], borderRadius: 3, padding: 4, paddingStart: 8 }}
+    >
       <View style={{ position: "absolute", start: 4, top: 0, bottom: 0, width: 1, backgroundColor: "#0004" }} />
       <View style={{ flex: 1, borderWidth: 1, borderColor: "#e6c68ba8", padding: 2 }}>
         <View

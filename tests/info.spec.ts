@@ -47,6 +47,7 @@ test("the wide library remains Arabic beside English pages and opens books in RT
   await expect(page.getByRole("heading", { name: "Privacy policy" })).toHaveCSS("direction", "ltr");
   const book = button(page, "الأربعون القلبية");
   await expect(book).toHaveCSS("direction", "rtl");
+  await expect(page.getByTestId("books").locator('[aria-current="true"]')).toHaveCount(0);
   await book.click();
   await expect(page).toHaveURL(/\/book\/8$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "ar");

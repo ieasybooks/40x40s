@@ -16,7 +16,7 @@ Three tabs give direct access to **المكتبة**, **البحث** and **الم
 
 ### المكتبة · Choose a book or resume reading
 
-- On first use, open directly to the books. On later visits, offer **متابعة القراءة** above them with the last book, hadith number and opening words.
+- On phones, offer **متابعة القراءة** above the books with the last book, hadith number and opening words. On the two-column website, open directly to the saved place and highlight the open book in the sidebar. Keep the list in place when switching books.
 - Show the title, author and actual number of entries in the list. Show topics in the filter and the book’s contents. A book can appear under several topics. Filtering by تزكية should find a book also listed under أخلاق.
 - Each book has a contents list with the author and topics, and a way to start at the beginning or resume. Group entries under shared chapter headings. Where a title is missing or only says “الحديث الأول”, show the opening words of the matn beside the number.
 

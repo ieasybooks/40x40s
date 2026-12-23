@@ -1,12 +1,13 @@
 import { bookPath, digits, type Book, readingIndex } from "@forties/library";
-import { router } from "expo-router";
+import { router, usePathname } from "expo-router";
 import { ArrowLeft, ChevronDown } from "lucide-react-native";
 import { useState } from "react";
-import { ScrollView, View } from "react-native";
+import { Platform, ScrollView, View } from "react-native";
 import { Sheet } from "../../ui/Sheet";
+import { readingRoute } from "../../lib/readingRoute";
 import { usePalette, useSession } from "../../lib/session";
 import { Cover, Rosette } from "../../ui/Binding";
-import { icon, Option, row, spread, T, Tap } from "../../ui/common";
+import { icon, inlineButton, ListRow, Option, row, spread, T, Tap } from "../../ui/common";
 
 function Resume({ book, started }: { book: Book; started: boolean }) {
   const { reader, compact, gutter } = useSession(),
@@ -63,18 +64,20 @@ function Resume({ book, started }: { book: Book; started: boolean }) {
 }
 
 export function Books() {
-  const { library, reader, compact, gutter } = useSession();
+  const { library, homeBook, reader, compact, gutter, wide } = useSession();
   const c = usePalette();
+  const path = usePathname();
 
   const [topic, setTopic] = useState<string>(),
     [show, setShow] = useState(false);
   const topics = [...new Set(library.books.flatMap((b) => b.topics))];
   const books = library.books.filter((b) => !topic || b.topics.includes(topic));
-  const last = library.books.find((b) => b.id === reader.lastBook);
+  const sidebar = Platform.OS === "web" && wide;
+  const current = sidebar ? (path === "/" ? homeBook.id : readingRoute(path, library)?.book.id) : undefined;
   return (
     <ScrollView testID="books" contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: 16 }}>
-      {!topic && <Resume book={last ?? books[0]!} started={!!last} />}
-      <View style={{ ...spread, minHeight: 56, paddingTop: 12 }}>
+      {!topic && !sidebar && <Resume book={homeBook} started={reader.lastBook === homeBook.id} />}
+      <View style={{ ...spread, minHeight: sidebar ? 48 : 56, paddingTop: sidebar ? 0 : 12 }}>
         <View style={{ ...row, gap: 8 }}>
           <T kind="title" accessibilityRole="header">
             الكتب
@@ -83,7 +86,7 @@ export function Books() {
             {digits(books.length)}
           </T>
         </View>
-        <Tap label="تصفية الكتب" onPress={() => setShow(true)} style={{ ...row, gap: 4, minHeight: 44 }}>
+        <Tap label="تصفية الكتب" onPress={() => setShow(true)} style={{ ...inlineButton, marginEnd: -inlineButton.paddingHorizontal }}>
           <T kind="small" tone={topic ? "ink" : "secondary"}>
             {topic ?? "كل التصنيفات"}
           </T>
@@ -91,7 +94,14 @@ export function Books() {
         </Tap>
       </View>
       {books.map((b, i) => (
-        <Tap key={b.id} label={b.title} onPress={() => router.push(bookPath(b.id))} style={{ ...row, gap: 12, minHeight: 84 }}>
+        <ListRow
+          key={b.id}
+          label={b.title}
+          current={current === b.id}
+          onPress={() => router.push(bookPath(b.id))}
+          divider={false}
+          style={{ paddingVertical: 0 }}
+        >
           <Cover id={b.id} />
           <View
             style={{
@@ -104,7 +114,7 @@ export function Books() {
               gap: 4,
             }}
           >
-            <T kind="book" style={compact ? { fontSize: 17 } : undefined}>
+            <T kind="book" tone={current === b.id ? "ink" : "primary"} style={compact ? { fontSize: 17 } : undefined}>
               {b.title}
             </T>
             <View style={spread}>
@@ -116,7 +126,7 @@ export function Books() {
               </T>
             </View>
           </View>
-        </Tap>
+        </ListRow>
       ))}
       {show && (
         <Sheet title="التصنيفات" close={() => setShow(false)}>

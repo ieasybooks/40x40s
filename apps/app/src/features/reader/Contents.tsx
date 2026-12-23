@@ -2,12 +2,10 @@ import { digits, headings, searchIndex, normalize, type Book } from "@forties/li
 import { BookOpen } from "lucide-react-native";
 import { useState, useMemo } from "react";
 import { View } from "react-native";
-import { usePalette } from "../../lib/session";
-import { Option, row, T, Tap } from "../../ui/common";
+import { ListRow, Option, T } from "../../ui/common";
 import { SearchField } from "../../ui/SearchField";
 
 export function Contents({ book, index, jump }: { book: Book; index: number; jump: (index: number) => void }) {
-  const c = usePalette();
   const [query, setQuery] = useState("");
   const filter = normalize(query);
   const search = useMemo(() => searchIndex({ books: [book] }), [book]);
@@ -37,21 +35,11 @@ export function Contents({ book, index, jump }: { book: Book; index: number; jum
               {chapter}
             </T>
           )}
-          <Tap
+          <ListRow
             label={"الحديث " + digits(hadith.number)}
             hint={title ?? hadith.matn.split(/\s+/).slice(0, 12).join(" ")}
             onPress={() => jump(i)}
             current={index === i}
-            style={{
-              ...row,
-              padding: 8,
-              gap: 12,
-              minHeight: 52,
-              borderBottomWidth: 1,
-              borderColor: c.line,
-              backgroundColor: index === i ? c.wash : undefined,
-              borderRadius: index === i ? 8 : 0,
-            }}
           >
             <T kind="action" tone="ink" style={{ minWidth: 24, textAlign: "center" }}>
               {digits(hadith.number)}
@@ -59,7 +47,7 @@ export function Contents({ book, index, jump }: { book: Book; index: number; jum
             <T kind="quote" numberOfLines={2} style={{ flex: 1, fontSize: 18, lineHeight: 32 }}>
               {title ?? hadith.matn}
             </T>
-          </Tap>
+          </ListRow>
         </View>
       ))}
     </>

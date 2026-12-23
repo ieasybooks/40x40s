@@ -6,7 +6,7 @@ import { FlatList, Platform, type Pressable, ScrollView, Text, type TextInput, V
 import { SearchField } from "../../ui/SearchField";
 import { Sheet } from "../../ui/Sheet";
 import { usePalette, useSession } from "../../lib/session";
-import { icon, Option, row, spread, T, Tap } from "../../ui/common";
+import { buttonInset, icon, inlineButton, ListRow, Option, spread, T, Tap } from "../../ui/common";
 import { Cover } from "../../ui/Binding";
 
 function excerptTokens(text: string, query: string) {
@@ -33,12 +33,11 @@ function Highlight({ parts }: { parts: ReturnType<typeof excerptTokens> }) {
 }
 
 function Hit({ result, query }: { result: Result; query: string }) {
-  const { book, passage, excerpt } = result,
-    c = usePalette();
+  const { book, passage, excerpt } = result;
   const label = passage ? `${book.title} · الحديث ${digits(passage.hadith.number)}` : book.title;
   const parts = excerptTokens(excerpt, query);
   return (
-    <Tap
+    <ListRow
       label={label}
       hint={parts
         .map((part) => part.text)
@@ -47,7 +46,7 @@ function Hit({ result, query }: { result: Result; query: string }) {
         .slice(0, 14)
         .join(" ")}
       onPress={() => router.push(passage ? hadithPath(passage.hadith.id) : bookPath(book.id))}
-      style={{ ...row, gap: 12, paddingVertical: 16, borderBottomColor: c.line, borderBottomWidth: 1 }}
+      style={{ paddingVertical: 16 }}
     >
       {!passage && <Cover id={book.id} />}
       <View style={{ flex: 1, gap: 4 }}>
@@ -58,7 +57,7 @@ function Hit({ result, query }: { result: Result; query: string }) {
           <Highlight parts={parts} />
         </T>
       </View>
-    </Tap>
+    </ListRow>
   );
 }
 
@@ -80,7 +79,7 @@ function EmptyResults({ saved, clearScope }: { saved: boolean; clearScope?: () =
         {title}
       </T>
       {clearScope ? (
-        <Tap label={action} onPress={clearScope} style={{ justifyContent: "center", minHeight: 44, paddingHorizontal: 12 }}>
+        <Tap label={action} onPress={clearScope} style={{ ...buttonInset, justifyContent: "center", minHeight: 44 }}>
           <T kind="action" tone="ink" style={{ textDecorationLine: "underline" }}>
             {action}
           </T>
@@ -119,28 +118,30 @@ export function Find({ saved = false }: { saved?: boolean }) {
     [query, scope, search, library, reader.bookmarks],
   );
   return (
-    <View style={{ flex: 1, paddingHorizontal: gutter }}>
-      {!saved && <SearchField inputRef={field} label="البحث في الكتب والأحاديث" value={input} onChange={setInput} />}
-      {(!saved || !!scope || hits.length > 0) && (
-        <View style={{ ...spread, minHeight: 48 }}>
-          <Tap
-            ref={scopeButton}
-            label="تحديد الكتاب"
-            onPress={() => setShow(true)}
-            style={{ ...row, flexShrink: 1, gap: 4, minHeight: 44 }}
-          >
-            <T kind="small" tone="ink" style={{ flexShrink: 1 }}>
-              {library.books.find((b) => b.id === scope)?.title ?? "كل الكتب"}
+    <View style={{ flex: 1 }}>
+      <View style={{ paddingHorizontal: gutter }}>
+        {!saved && <SearchField inputRef={field} label="البحث في الكتب والأحاديث" value={input} onChange={setInput} />}
+        {(!saved || !!scope || hits.length > 0) && (
+          <View style={{ ...spread, minHeight: 48 }}>
+            <Tap
+              ref={scopeButton}
+              label="تحديد الكتاب"
+              onPress={() => setShow(true)}
+              style={{ ...inlineButton, marginStart: -inlineButton.paddingHorizontal, flexShrink: 1 }}
+            >
+              <T kind="small" tone="ink" style={{ flexShrink: 1 }}>
+                {library.books.find((b) => b.id === scope)?.title ?? "كل الكتب"}
+              </T>
+              <ChevronDown {...icon} color={c.ink} />
+            </Tap>
+            <T kind="small" tone="muted" accessibilityLiveRegion="polite">
+              {saved || query ? (saved ? "المحفوظات" : "النتائج") + " · " + digits(hits.length) : ""}
             </T>
-            <ChevronDown {...icon} color={c.ink} />
-          </Tap>
-          <T kind="small" tone="muted" accessibilityLiveRegion="polite">
-            {saved || query ? (saved ? "المحفوظات" : "النتائج") + " · " + digits(hits.length) : ""}
-          </T>
-        </View>
-      )}
+          </View>
+        )}
+      </View>
       {!saved && !query ? (
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: 12 }}>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: 12, paddingHorizontal: gutter }}>
           <T kind="small" tone="muted" accessibilityRole="header">
             اقتراحات البحث
           </T>
@@ -160,6 +161,7 @@ export function Find({ saved = false }: { saved?: boolean }) {
         <FlatList
           key={(scope ?? "all") + ":" + query}
           data={hits}
+          contentContainerStyle={{ paddingHorizontal: gutter }}
           keyboardShouldPersistTaps="handled"
           testID="results"
           keyExtractor={(r) => (r.passage ? "h" + r.passage.hadith.id : "b" + r.book.id)}

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ScrollView, useWindowDimensions, View } from "react-native";
 import { Sheet } from "../../ui/Sheet";
 import { usePalette, useSession } from "../../lib/session";
-import { Back, icon, IconButton, row, spread, T, Tap } from "../../ui/common";
+import { Back, buttonInset, icon, IconButton, inlineButton, ListRow, row, spread, T, Tap } from "../../ui/common";
 import { Settings } from "../Settings";
 import { Library } from "../library/Library";
 import { Actions, type ActionPanel } from "./Actions";
@@ -14,17 +14,13 @@ import { Contents } from "./Contents";
 import { Flow, type Jump } from "./Flow";
 
 export function ReadPage({ id, single = false }: { id?: number; single?: boolean }) {
-  const { library, ready, checking, reader, wide } = useSession();
+  const { library, homeBook, ready, checking, reader, wide } = useSession();
   const focused = useIsFocused();
   const home = id === undefined;
   // A report can outlive the two-column home reader when the device rotates.
   const [actions, openActions] = useState<Edition & ActionPanel>();
   if (!focused && home && wide) return null;
-  const book = home
-    ? (library.books.find((b) => b.id === reader.lastBook) ?? library.books[0])
-    : single
-      ? findPassage(library, id)?.book
-      : library.books.find((b) => b.id === id);
+  const book = home ? homeBook : single ? findPassage(library, id)?.book : library.books.find((b) => b.id === id);
   if (!book)
     return (
       <View style={{ padding: 24 }}>
@@ -120,7 +116,13 @@ function Reader({
         <Tap
           label={"فهرس " + book.title}
           onPress={() => setPanel("index")}
-          style={{ flex: 1, minHeight: 44, justifyContent: "center", paddingStart: home ? 16 : 0 }}
+          style={{
+            ...buttonInset,
+            flex: 1,
+            minHeight: 44,
+            justifyContent: "center",
+            paddingStart: home ? 16 : buttonInset.paddingHorizontal,
+          }}
         >
           <T kind="title" style={book.title.length > 30 ? { fontSize: 17, lineHeight: 26 } : undefined}>
             {book.title}
@@ -129,7 +131,7 @@ function Reader({
         <Tap
           label="إعدادات القراءة"
           onPress={() => setPanel("font")}
-          style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
+          style={{ width: 44, height: 44, borderRadius: 8, alignItems: "center", justifyContent: "center" }}
         >
           <T kind="heading" tone="secondary">
             ع
@@ -143,9 +145,10 @@ function Reader({
       {single ? (
         <ScrollView contentContainerStyle={{ paddingHorizontal: gutter + 4 }}>
           <Article open={open} hadith={current} />
-          <Tap
+          <ListRow
             label="القراءة من هنا"
-            style={{ ...row, gap: 8, minHeight: 56, borderTopColor: c.line, borderTopWidth: 1 }}
+            divider="top"
+            style={{ minHeight: 56 }}
             onPress={() => {
               keep();
               router.dismissTo(bookPath(book.id));
@@ -156,7 +159,7 @@ function Reader({
               القراءة من هنا
             </T>
             <ArrowLeft {...icon} color={c.ink} />
-          </Tap>
+          </ListRow>
         </ScrollView>
       ) : (
         <Flow
@@ -168,8 +171,8 @@ function Reader({
           register={register}
         />
       )}
-      <View style={{ ...spread, minHeight: 64, paddingHorizontal: 16, borderTopWidth: 1, borderColor: c.line }}>
-        <Tap label="الحديث السابق" onPress={() => jump(index - 1, true)} disabled={!index} style={{ ...row, minHeight: 44, gap: 4 }}>
+      <View style={{ ...spread, minHeight: 64, paddingHorizontal: 4, borderTopWidth: 1, borderColor: c.line }}>
+        <Tap label="الحديث السابق" onPress={() => jump(index - 1, true)} disabled={!index} style={inlineButton}>
           <ChevronRight {...icon} color={c.ink} />
           <T kind="action" tone="ink">
             السابق
@@ -178,19 +181,14 @@ function Reader({
         <Tap
           label={"الحديث " + digits(current.number) + "، فتح فهرس الكتاب"}
           onPress={() => setPanel("index")}
-          style={{ ...row, gap: 4, minHeight: 44, flexShrink: 1 }}
+          style={{ ...inlineButton, flexShrink: 1 }}
         >
-          <T kind="small" tone="muted">
+          <T kind="small" tone="muted" style={{ flexShrink: 1 }}>
             {counter}
           </T>
           <ChevronDown {...icon} color={c.muted} />
         </Tap>
-        <Tap
-          label="الحديث التالي"
-          disabled={index === last}
-          onPress={() => jump(index + 1, true)}
-          style={{ ...row, minHeight: 44, gap: 4 }}
-        >
+        <Tap label="الحديث التالي" disabled={index === last} onPress={() => jump(index + 1, true)} style={inlineButton}>
           <T kind="action" tone="ink">
             التالي
           </T>

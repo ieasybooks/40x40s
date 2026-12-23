@@ -3,7 +3,7 @@ import { MonitorSmartphone, Moon, Square, SquareCheck, Sun } from "lucide-react-
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import { usePalette, useSession } from "../lib/session";
-import { icon, readingSize, row, spread, T, Tap } from "../ui/common";
+import { icon, ListRow, readingSize, row, T, Tap } from "../ui/common";
 
 const themes = [
   ["system", "حسب الجهاز", MonitorSmartphone],
@@ -79,15 +79,16 @@ export function Settings() {
           </Choice>
         ))}
       </Choices>
-      <Tap
+      <ListRow
         label="طيّ الأسانيد الطويلة"
         selected={reader.collapseChains}
         onPress={() => change({ collapseChains: !reader.collapseChains })}
-        style={{ ...spread, minHeight: 48, borderTopColor: c.line, borderTopWidth: 1 }}
+        divider="top"
+        style={{ minHeight: 48 }}
       >
         <T style={{ flex: 1, fontSize: 15 }}>طيّ الأسانيد الطويلة</T>
         <Check {...icon} size={20} color={reader.collapseChains ? c.ink : c.secondary} />
-      </Tap>
+      </ListRow>
     </View>
   );
 }

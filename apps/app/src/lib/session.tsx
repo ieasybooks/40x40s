@@ -1,6 +1,17 @@
 import { readCache, writeCache } from "./cache";
 import { day, night } from "@forties/design";
-import { catalog, CONTENT_PATH, SITE, initialReader, readState, refresh, restore, type Reader, type Library } from "@forties/library";
+import {
+  catalog,
+  CONTENT_PATH,
+  SITE,
+  initialReader,
+  readState,
+  refresh,
+  restore,
+  type Book,
+  type Reader,
+  type Library,
+} from "@forties/library";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Constants from "expo-constants";
 import { createContext, useContext, useEffect, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
@@ -13,6 +24,7 @@ const origin = Platform.OS === "web" ? "" : __DEV__ && Constants.expoConfig?.hos
 const endpoint = process.env.EXPO_PUBLIC_LIBRARY_URL ?? origin + CONTENT_PATH;
 type Session = {
   library: Library;
+  homeBook: Book;
   reader: Reader;
   setReader: Dispatch<SetStateAction<Reader>>;
   ready: boolean;
@@ -96,9 +108,21 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     persisted.current = reader;
     void AsyncStorage.setItem(READER, JSON.stringify(reader)).catch(() => setError(true));
   }, [reader, ready, storageError]);
+  const homeBook = library.books.find((b) => b.id === reader.lastBook) ?? library.books[0]!;
   return (
     <Context.Provider
-      value={{ library, reader, setReader, ready, storageError, wide: ready && width >= 900, compact, gutter: compact ? 16 : 20, checking }}
+      value={{
+        library,
+        homeBook,
+        reader,
+        setReader,
+        ready,
+        storageError,
+        wide: ready && width >= 900,
+        compact,
+        gutter: compact ? 16 : 20,
+        checking,
+      }}
     >
       <Palette.Provider value={dark ? night : day}>{children}</Palette.Provider>
     </Context.Provider>

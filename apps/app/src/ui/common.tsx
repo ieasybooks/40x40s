@@ -2,12 +2,14 @@ import { fonts } from "@forties/design";
 import { Check, ChevronRight, type LucideIcon } from "lucide-react-native";
 import { router } from "expo-router";
 import { type ComponentRef, type ReactNode, type Ref, useId } from "react";
-import { Platform, Pressable, Text, type TextProps, type StyleProp, type ViewStyle } from "react-native";
+import { Platform, Pressable, Text, View, type TextProps, type StyleProp, type ViewStyle } from "react-native";
 import { webPart } from "./motion";
 import { usePalette } from "../lib/session";
 
 export const row = { flexDirection: "row", alignItems: "center" } as const;
 export const spread = { ...row, justifyContent: "space-between", gap: 8 } as const;
+export const buttonInset = { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8 } as const;
+export const inlineButton = { ...row, ...buttonInset, minHeight: 44, gap: 4 } as const;
 export const icon = { size: 18, strokeWidth: 1.6 } as const;
 export const readingSize = (step: number, base = 26) => base + (step - 1) * 3;
 export const rtl = Platform.OS === "web" ? { dir: "rtl" as const, lang: "ar" } : {};
@@ -112,21 +114,52 @@ export function IconButton({ icon: Icon, active, style, ...action }: Action & { 
     </Tap>
   );
 }
-export function Option({ label, icon: Icon, selected, onPress }: Pick<Action, "label" | "selected" | "onPress"> & { icon?: LucideIcon }) {
+export function ListRow({
+  children,
+  style,
+  divider = "bottom",
+  ...action
+}: Action & { children: ReactNode; divider?: "top" | "bottom" | false }) {
   const c = usePalette();
   return (
     <Tap
-      label={label}
-      onPress={onPress}
-      current={selected}
-      style={{ ...row, minHeight: 52, gap: 12, paddingVertical: 8, borderBottomWidth: 1, borderColor: c.line }}
+      {...action}
+      style={{
+        marginHorizontal: -buttonInset.paddingHorizontal,
+        paddingHorizontal: buttonInset.paddingHorizontal,
+        borderRadius: buttonInset.borderRadius,
+        backgroundColor: action.current ? c.ink + "1a" : undefined,
+      }}
     >
+      <View
+        style={[
+          {
+            ...row,
+            minHeight: 52,
+            gap: 12,
+            paddingVertical: buttonInset.paddingVertical,
+            borderColor: c.line,
+            borderBottomWidth: divider === "bottom" ? 1 : 0,
+            borderTopWidth: divider === "top" ? 1 : 0,
+          },
+          style,
+        ]}
+      >
+        {children}
+      </View>
+    </Tap>
+  );
+}
+export function Option({ label, icon: Icon, selected, onPress }: Pick<Action, "label" | "selected" | "onPress"> & { icon?: LucideIcon }) {
+  const c = usePalette();
+  return (
+    <ListRow label={label} onPress={onPress} current={selected}>
       {Icon && <Icon {...icon} color={c.secondary} />}
       <T tone={selected ? "ink" : "primary"} style={{ flex: 1, fontSize: 15 }}>
         {label}
       </T>
       {selected && <Check {...icon} color={c.ink} />}
-    </Tap>
+    </ListRow>
   );
 }
 function goBack() {
