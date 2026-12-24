@@ -1,5 +1,32 @@
-The reader and its books are in Arabic. No account, subscription or payment is required. The library is bundled with the app. The app checks https://40x40s.com/content/v1/library.json for updates at launch.
+Thank you for reviewing موسوعة الأربعين (40x40s). App Review reference details:
 
-Open a book from المكتبة. Tap the index at the bottom to select a hadith. Tap its bookmark to save it to المحفوظات. In البحث, try العلم. The reading settings control text size, color theme and narration chains.
+1. Screen Recording & Core Flows:
+A physical-device screen recording (iPhone 16 Plus, iOS 26.2, v1.1.0 build 1001000) was provided in App Store Connect Resolution Center demonstrating launch through typical user flows (Library, topic filter, reader, book index, reading settings, bookmarking, share/citation, search, Saved, Menu > About).
+- Account registration, login, and deletion: Not applicable (no accounts or sign-in).
+- User-generated content (UGC): Not applicable (curated read-only library; no user posts or comments).
+- Paid content/features: Not applicable (completely free).
 
-Sharing can include a link to the same entry on 40x40s.com. Reporting an error opens an email draft for the reader to review before sending.
+2. Purpose, Target Audience, Problem Solved & Value:
+موسوعة الأربعين (40x40s) is a free, ad-free Arabic reading and reference app by EasyBooks (الكتب المُيسّرة) for Arabic-speaking students, researchers, and general readers of classical forty-hadith (الأربعينيات) collections. It gathers 10 well-known collections (402 entries) into one clean, offline-first reader with refined Arabic typography, diacritic-insensitive search, per-book reading progress, bookmarks, and verified source citations.
+
+3. Setup & Instructions for Accessing Main Features:
+No login, setup, or sample files are required. All 10 books (402 hadiths) are bundled for full offline use:
+- المكتبة (Library): Browse all 10 books, tap «تصفية الكتب» to filter by topic, or tap any book to read.
+- Reader: Navigate with «التالي»/«السابق» or the book index («فهرس الكتاب»). Tap «ع» («إعدادات القراءة») for theme, text size, and collapsing long narration chains. Use Bookmark, Share (copy/share with citation), or More («المزيد») for source details and typo reporting.
+- البحث (Search): Search any Arabic word (e.g., «طلب العلم» or «العلم») or hadith number across all books or one book.
+- المحفوظات (Saved): Access bookmarked hadiths offline.
+- القائمة (Menu): Reading settings, About, Support, Privacy Policy, and Terms of Use (Arabic & English).
+
+4. External Services, Tools, or Platforms:
+Core features require no external services, authentication, ads, analytics, tracking SDKs, payment processors, or AI services.
+- Optional catalog update: On launch, the app makes one read-only HTTPS GET request to our static JSON file at https://40x40s.com/content/v1/library.json to check for editorial text corrections (works seamlessly offline).
+- Optional user-initiated links: Reporting an error drafts an email to easybooksdev@gmail.com in Mail; sharing can include a reference link to https://40x40s.com.
+
+5. Regional Differences:
+None. Features and content are identical across all available App Store regions (worldwide excluding China mainland).
+
+6. Regulated Industry / Third-Party Material:
+The app does not operate in a regulated industry. It presents 10 Arabic forty-hadith compilations of classical prophetic narrations (4 classical public-domain works by al-Harawi, al-Suyuti, and Mulla Ali al-Qari; and 6 freely distributed non-commercial educational compilations of classical prophetic hadiths by contemporary scholars). Every entry preserves full author attribution, page reference, and source citation (takhreej); EasyBooks claims no ownership over the texts. Per our in-app Terms of Use (https://40x40s.com/en/terms), any rights holder may request attribution edits or removal via easybooksdev@gmail.com.
+
+7. In-App Purchases:
+Not implemented. The app is completely free with no In-App Purchases, subscriptions, or ads.
